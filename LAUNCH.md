@@ -19,7 +19,7 @@ history, settings and passwords.
 ### Editions
 | Edition | Target | Updates | Status |
 |---|---|---|---|
-| Mac App Store | `IcyGlobe` | App Store | Build 8 uploaded 2026-12-14. Version 1.1.0 created with build 8, description, What's New and review notes; App Store Connect accepted the name IcyGlobe. Not yet submitted: the first screenshot still shows Icy Weasel |
+| Mac App Store | `IcyGlobe` | App Store | 1.1.0 (build 8) submitted for review 2026-12-14 as IcyGlobe (App Store Connect accepted the name). Screenshots: the old New Tab one (showing Icy Weasel) was removed; three remain. Add `distribution/screenshots/1-new-tab.png` back as the first screenshot in the next version |
 | GitHub / website | `IcyGlobeDirect` | Sparkle, from `releases/latest/download/appcast.xml` | Built and signed; waiting for notarization, then the v1.1.0 release |
 
 Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
@@ -33,7 +33,7 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 3. Rename the GitHub repo `icy-weasel` → `icyglobe`, push, and set the homepage to
    https://perseus-sepahi.github.io/icyglobe/.
 4. Personal website: commit and push the renamed entry and the redirects from the old addresses.
-5. App Store Connect: new version 1.1, name IcyGlobe, What's New from `distribution/AppStore.md`,
-   URLs to /icyglobe/, the new first screenshot, build 8, then Submit for Review.
+5. App Store Connect: done (submitted). Next version: support and marketing URLs to /icyglobe/,
+   and the new New Tab screenshot as the first screenshot.
 6. GitHub release v1.0.0 (Icy Weasel 1.0): the owner approved deleting it (2026-12-14). Do it right after
    v1.1.0 is live, so releases/latest never points at nothing. Keep the git tag.
