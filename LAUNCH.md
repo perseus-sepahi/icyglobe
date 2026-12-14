@@ -19,7 +19,7 @@ history, settings and passwords.
 ### Editions
 | Edition | Target | Updates | Status |
 |---|---|---|---|
-| Mac App Store | `IcyGlobe` | App Store | Build 8 uploaded 2026-12-14; version 1.1 not yet created or submitted in App Store Connect |
+| Mac App Store | `IcyGlobe` | App Store | Build 8 uploaded 2026-12-14. Version 1.1.0 created with build 8, description, What's New and review notes; App Store Connect accepted the name IcyGlobe. Not yet submitted: the first screenshot still shows Icy Weasel |
 | GitHub / website | `IcyGlobeDirect` | Sparkle, from `releases/latest/download/appcast.xml` | Built and signed; waiting for notarization, then the v1.1.0 release |
 
 Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
