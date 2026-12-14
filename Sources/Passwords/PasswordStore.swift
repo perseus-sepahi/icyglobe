@@ -13,7 +13,9 @@ struct SavedLogin: Identifiable, Hashable, Sendable {
 /// item type Safari has long used: encrypted by macOS, unlocked with the Mac,
 /// readable in Keychain Access. Nothing is stored anywhere else.
 enum PasswordStore {
-    /// Tags items saved by Icy Weasel, so listing never touches other apps' items.
+    /// Tags items saved by this browser, so listing never touches other apps' items.
+    /// It keeps the app's first name on purpose: passwords saved before the
+    /// rename to IcyGlobe carry it, and changing it would hide them.
     /// Tests swap in their own marker.
     nonisolated(unsafe) static var marker = "Saved by Icy Weasel"
 

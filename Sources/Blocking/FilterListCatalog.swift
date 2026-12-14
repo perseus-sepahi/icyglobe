@@ -75,7 +75,7 @@ actor FilterListFetcher {
         config.httpCookieStorage = nil
         config.httpShouldSetCookies = false
         config.urlCache = nil
-        config.httpAdditionalHeaders = ["User-Agent": "IcyWeasel/0.1 (+filter-updater)"]
+        config.httpAdditionalHeaders = ["User-Agent": "IcyGlobe/1.1 (+filter-updater)"]
         config.timeoutIntervalForRequest = 30
         session = URLSession(configuration: config)
     }

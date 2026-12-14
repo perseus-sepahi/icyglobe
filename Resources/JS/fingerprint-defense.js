@@ -1,5 +1,5 @@
 /*
- * Icy Weasel — fingerprinting defence.
+ * IcyGlobe — fingerprinting defence.
  *
  * SCOPE is set by measurement (FingerprintSurfaceProbe), not habit. Stock
  * WebKit already caps hardwareConcurrency, returns the spec-standard plugin

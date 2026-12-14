@@ -22,7 +22,7 @@ struct NewTabPage: View {
                     .iceGlass(Circle(), tint: Theme.ice, strength: 1.3)
                     .iceGlow(Theme.ice, radius: 18)
                     .padding(.bottom, 4)
-                Text("Icy Weasel")
+                Text("IcyGlobe")
                     .font(.system(size: 32, weight: .semibold, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [Theme.frostText, Theme.iceDeep], startPoint: .top, endPoint: .bottom))
                 Text(model.isPrivateWindow

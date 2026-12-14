@@ -68,7 +68,7 @@ struct SecurityInterstitial: View {
                 + "Anyone on your network could read or alter what you send and receive."
         case .certificateInvalid:
             return "The site's identity could not be verified. This can mean someone is "
-                + "impersonating it. Icy Weasel will not load it."
+                + "impersonating it. IcyGlobe will not load it."
         case .loadFailed(let url, let reason):
             return "\(url?.host ?? "The site") couldn't be reached. \(reason)"
         }

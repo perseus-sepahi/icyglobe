@@ -57,8 +57,8 @@ Phonon 40m multilingual by Gradium (https://gradium.ai/phonon), licensed under
 CC BY-NC 4.0 (LICENSE-CC-BY-NC-4.0.txt): non-commercial use only.
 Changes: converted to Core ML with Gradium's export_coreml (xn-ptts v$VERSION)
 and given the voices of $VOICES_REPO@$VOICES_REV (Apache 2.0).
-Distributed by Icy Weasel as an optional, separate download; it is not covered
-by Icy Weasel's Mozilla Public License.
+Distributed by IcyGlobe as an optional, separate download; it is not covered
+by IcyGlobe's Mozilla Public License.
 EOF
 
 rm -f "$OUT"

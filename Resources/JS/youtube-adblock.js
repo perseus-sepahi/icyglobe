@@ -1,5 +1,5 @@
 /*
- * Icy Weasel — YouTube ad removal.
+ * IcyGlobe — YouTube ad removal.
  *
  * YouTube serves ads from the same hosts as videos, so no network or cosmetic
  * rule can remove them. What can: the player only schedules ads it is told

@@ -1,4 +1,6 @@
-# Icy Weasel
+# IcyGlobe
+
+*Formerly Icy Weasel.*
 
 A macOS browser built for security first, blocking second, and speed close behind.
 Native Swift/SwiftUI on WebKit, with a filter compiler, fingerprinting defence and
@@ -22,7 +24,7 @@ Numbers below come from the test suite, not estimates. Network-dependent tests r
 ### Blocking — live A/B experiment (`RealWorldBlockingTests`)
 
 The same page loads 20 real tracker endpoints and 7 legitimate resources, once with
-Icy Weasel's lists (A) and once with none (B). B proves each endpoint is reachable, so
+IcyGlobe's lists (A) and once with none (B). B proves each endpoint is reachable, so
 a failure under A is attributable to blocking.
 
 | | Result |
@@ -81,7 +83,7 @@ lists cannot see each other. The compiler turns that into structure:
 
 ### Cost of the defaults (`FingerprintDefenseTests.testInsertionAndInterpreterCost`)
 
-| Workload | Stock WebKit | Icy Weasel default | |
+| Workload | Stock WebKit | IcyGlobe default | |
 |---|---|---|---|
 | 10k-cell table build + layout | 39 ms | 48 ms | 1.23× |
 | Fingerprinting shim alone on that render | 39 ms | 42 ms | 1.08× |
@@ -123,7 +125,7 @@ That last row is the one real speed cost, and it is deliberate — see
 Scope was set by measuring stock WebKit first (`FingerprintSurfaceProbe`). WebKit
 already caps `hardwareConcurrency` at 8, returns the spec-standard plugin list, masks
 the GPU as "Apple GPU" and hides local IPs behind mDNS — patching those would make
-Icy Weasel users *more* identifiable. What it leaves exposed is readback, so the shim
+IcyGlobe users *more* identifiable. What it leaves exposed is readback, so the shim
 covers exactly that:
 
 - Canvas (`getImageData`, `toDataURL`, `toBlob`, WebGL `readPixels`) and audio
@@ -206,7 +208,7 @@ for the Mac's password or Touch ID. Private windows never save. Google and Safar
 exports (CSV) can be imported; Google's own sync is only available inside Chrome.
 
 ### Pop-ups
-WebKit refuses `window.open` without a user gesture; Icy Weasel also blocks the
+WebKit refuses `window.open` without a user gesture; IcyGlobe also blocks the
 pop-under pattern — script-opened, cross-site windows fired from any click. Real
 `target="_blank"` links and same-site windows open as tabs. Blocked pop-ups are listed
 in the address bar (open one, or always allow for the site). Limitation: allowed
@@ -326,25 +328,48 @@ is WebKit's per-request rule matching, paid on every resource a page loads.
 ## Installing
 
 Download the latest disk image from
-[Releases](https://github.com/perseus-sepahi/icy-weasel/releases/latest), open it and
-drag Icy Weasel into Applications. Builds are signed with a Developer ID and notarized
+[Releases](https://github.com/perseus-sepahi/icyglobe/releases/latest), open it and
+drag IcyGlobe into Applications. Builds are signed with a Developer ID and notarized
 by Apple. Data lives in `~/Library/Containers/com.icyweasel.browser/`.
+
+The download updates itself. About once a day it reads the update feed
+(`appcast.xml`, attached to the newest release) and sends nothing else. A new version
+downloads in the background and replaces the old copy when you quit. It is installed
+only if it carries IcyGlobe's EdDSA signature and passes the code-signature check
+([Sparkle](https://sparkle-project.org)). Settings › General › Updates turns this off,
+and IcyGlobe › Check for Updates… checks right away. The Mac App Store edition has no
+updater, because the App Store updates it.
+
+The app was renamed from Icy Weasel in 1.1. Its bundle ID, sandbox container,
+keychain items and data folders keep the first name, so history, settings and saved
+passwords carry over.
 
 To build and install from source instead:
 
 ```bash
 scripts/fetch-phonon.sh   # Read Page Aloud's voice; optional, see Building
 xcodegen generate
-xcodebuild -project IcyWeasel.xcodeproj -scheme IcyWeasel -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" build
-ditto "build/Build/Products/Release/Icy Weasel.app" "/Applications/Icy Weasel.app"
+xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobeDirect -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" build
+ditto "build/Build/Products/Release/IcyGlobe.app" "/Applications/IcyGlobe.app"
 ```
 
 ## Releasing
 
 ```bash
-scripts/release.sh direct     # Developer ID: signed, notarized .dmg and .zip in build/release
+scripts/release.sh direct     # GitHub edition: notarized .dmg, .zip and appcast.xml in build/release
 scripts/release.sh appstore   # Mac App Store .pkg (upload with Transporter or an API key)
+scripts/release.sh upload     # archive the App Store edition and upload it with Xcode's account
+scripts/publish-github.sh     # build the GitHub edition and publish it as the latest release
 ```
+
+There is one app in two editions, both named IcyGlobe with the same bundle ID.
+`IcyGlobeDirect` adds Sparkle updates and the two Mach services its installer needs
+in the sandbox (`Direct/`). `IcyGlobe` is the App Store edition, and `release.sh`
+refuses to package it if Sparkle got into the build. Updates are signed with the
+Ed25519 key that Sparkle's `generate_keys` keeps in the login keychain (account
+`icyglobe`). Its public half is `SUPublicEDKey` in `project.yml`. Keep an exported
+copy of the private key somewhere safe, because every later update must be signed
+with it. The icon is drawn by `scripts/make-icon.swift` (`scripts/make-icon.sh`).
 
 One-time setup and details are at the top of `scripts/release.sh`. The App Store
 listing text is in `distribution/AppStore.md`; the website is in `site/`.
@@ -356,7 +381,7 @@ Requires Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 ```bash
 scripts/fetch-phonon.sh
 xcodegen generate
-xcodebuild -project IcyWeasel.xcodeproj -scheme IcyWeasel -configuration Release build
+xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobe -configuration Release build
 ```
 
 Runs on macOS 14+. Hardened JavaScript needs macOS 26.4+, native HTTPS-only 15.2+,
@@ -371,15 +396,15 @@ with Apple's voices. `scripts/release.sh` always fetches them.
 
 ```bash
 # Offline suite: parser, compiler, WebKit integration, fingerprinting, policy
-xcodebuild -project IcyWeasel.xcodeproj -scheme IcyWeasel test
+xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobe test
 
 # Adds live experiments: real filter lists, real trackers, real sites
-TEST_RUNNER_IW_NETWORK_TESTS=1 xcodebuild -project IcyWeasel.xcodeproj -scheme IcyWeasel test
+TEST_RUNNER_IW_NETWORK_TESTS=1 xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobe test
 
 # Performance benchmarks: JavaScript speed per hardening level, user-script
 # cost per frame, new-tab latency, history and suggestion costs
-TEST_RUNNER_IW_PERF=1 xcodebuild -project IcyWeasel.xcodeproj -scheme IcyWeasel test \
-  -only-testing:IcyWeaselTests/PerformanceBenchmarks
+TEST_RUNNER_IW_PERF=1 xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobe test \
+  -only-testing:IcyGlobeTests/PerformanceBenchmarks
 ```
 
 Probe tests (`RegexDialectProbe`, `TriggerDialectProbe`, `CosmeticMergeProbe`,
@@ -392,6 +417,7 @@ page-load ablations behind the speed numbers above.
 ## Layout
 
 ```
+Direct/       the GitHub edition's updater (Sparkle), Info.plist and entitlements
 Sources/
   App/        entry point, menus, settings
   Browser/    window, tabs, toolbar, shield panel, downloads, find, web view factory
@@ -409,7 +435,7 @@ Tests/        unit, WebKit integration, probes, live experiments
 
 ## License
 
-Icy Weasel is licensed under the [Mozilla Public License 2.0](LICENSE).
+IcyGlobe is licensed under the [Mozilla Public License 2.0](LICENSE).
 © 2026 Mohammadreza Sepahi.
 
 Read Page Aloud uses [Phonon](https://github.com/gradium-ai/xn-ptts) by Gradium: its
@@ -423,4 +449,4 @@ Filter lists are not bundled; the app downloads them at run time from their publ
 and each stays under its own license (EasyList and EasyPrivacy: GPLv3 or CC BY-SA 3.0;
 uBlock Origin filters: GPLv3; Peter Lowe's list and Fanboy's lists: their publishers'
 terms). The bundled Public Suffix List (`Resources/PublicSuffix`) is © Mozilla under
-MPL-2.0. Website and privacy policy: [perseus-sepahi.github.io/icy-weasel](https://perseus-sepahi.github.io/icy-weasel/).
+MPL-2.0. Website and privacy policy: [perseus-sepahi.github.io/icyglobe](https://perseus-sepahi.github.io/icyglobe/).

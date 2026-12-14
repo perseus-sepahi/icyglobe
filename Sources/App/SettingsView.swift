@@ -187,6 +187,9 @@ private struct GeneralSettings: View {
             Section("Windows") {
                 Toggle("Open every window as private", isOn: $settings.ephemeralByDefault)
             }
+            #if DIRECT_DISTRIBUTION
+            UpdateSettingsSection(updates: services.updates)
+            #endif
             ReadAloudSettings(settings: settings)
         }
         .formStyle(.grouped)
@@ -200,11 +203,11 @@ private struct ReadAloudSettings: View {
     private let download = PhononModelDownload.shared
 
     private static let samples = [
-        "en": "This is how pages sound when Icy Weasel reads them to you.",
-        "fr": "Voici comment Icy Weasel vous lit les pages.",
-        "de": "So klingen Seiten, wenn Icy Weasel sie Ihnen vorliest.",
-        "es": "Así suenan las páginas cuando Icy Weasel te las lee.",
-        "pt": "É assim que as páginas soam quando o Icy Weasel as lê para você.",
+        "en": "This is how pages sound when IcyGlobe reads them to you.",
+        "fr": "Voici comment IcyGlobe vous lit les pages.",
+        "de": "So klingen Seiten, wenn IcyGlobe sie Ihnen vorliest.",
+        "es": "Así suenan las páginas cuando IcyGlobe te las lee.",
+        "pt": "É assim que as páginas soam quando o IcyGlobe as lê para você.",
     ]
 
     /// The Phonon model whose voices to offer: the chosen one, or the
@@ -325,7 +328,7 @@ private struct ReadAloudSettings: View {
                     Button("Try Again") { download.start() }
                 }
             }
-            Text("English, French, German, Spanish and Portuguese. Free for non-commercial use only (CC BY-NC 4.0, by Gradium); it is a separate download, not part of Icy Weasel's licence.")
+            Text("English, French, German, Spanish and Portuguese. Free for non-commercial use only (CC BY-NC 4.0, by Gradium); it is a separate download, not part of IcyGlobe's licence.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

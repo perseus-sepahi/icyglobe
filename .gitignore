@@ -7,3 +7,4 @@ dist/
 .claude/
 *.mov
 ThirdParty/Phonon/
+build/SourcePackages/

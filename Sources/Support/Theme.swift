@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// The Icy Weasel look: frosted glass over glacier blues.
+/// The IcyGlobe look: frosted glass over glacier blues.
 ///
 /// Colours adapt to light and dark mode — light is frost on pale ice, dark is
 /// glass over deep arctic water. Accents stay cold: glacier blue, aurora mint.

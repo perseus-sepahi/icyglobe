@@ -1,5 +1,7 @@
-name: IcyWeasel
+name: IcyGlobe
 options:
+  # The bundle ID keeps its first name: it is the App Store record, the sandbox
+  # container (history, settings) and the keychain items, so it never changes.
   bundleIdPrefix: com.icyweasel
   deploymentTarget:
     macOS: "14.0"
@@ -9,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "8"
     # MOHAMMADREZA SEPAHI. Debug builds stay ad-hoc signed ("-") so tests run
     # without a profile; release builds are signed by scripts/release.sh.
     DEVELOPMENT_TEAM: ZY74XX7D42
@@ -21,8 +23,17 @@ settings:
     # Phonon's C module (scripts/fetch-phonon.sh), for the app and its tests.
     SWIFT_INCLUDE_PATHS: $(SRCROOT)/ThirdParty/Phonon/include
 
-targets:
-  IcyWeasel:
+packages:
+  # Update checks for the GitHub edition only (MIT licence). The App Store
+  # edition never links it: Apple updates that one.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.10.1"
+
+# One app, two editions. Both are "IcyGlobe" with the same bundle ID; they
+# differ only in how they are updated.
+targetTemplates:
+  IcyGlobeApp:
     type: application
     platform: macOS
     sources:
@@ -51,15 +62,13 @@ targets:
         # Phonon's C library, arm64 only: the Intel slice never imports it
         # (PhononEngine checks `arch(arm64)`), so it never links it either.
         "LIBRARY_SEARCH_PATHS[arch=arm64]": $(SRCROOT)/ThirdParty/Phonon/lib
-        PRODUCT_NAME: Icy Weasel
-        CODE_SIGN_ENTITLEMENTS: Resources/IcyWeasel.entitlements
+        PRODUCT_NAME: IcyGlobe
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
     info:
-      path: Resources/Info.plist
-      properties:
+      properties: &appInfo
         # Written here, not as INFOPLIST_KEY_* build settings: with a custom
         # Info.plist those settings are silently ignored (App Store upload
         # rejected the missing category).
@@ -67,8 +76,8 @@ targets:
         NSHumanReadableCopyright: "© 2026 Mohammadreza Sepahi"
         NSSupportsAutomaticTermination: true
         NSSupportsSuddenTermination: false
-        CFBundleName: Icy Weasel
-        CFBundleDisplayName: Icy Weasel
+        CFBundleName: IcyGlobe
+        CFBundleDisplayName: IcyGlobe
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
@@ -87,29 +96,75 @@ targets:
         # Only Apple's HTTPS and CryptoKit hashing: exempt from export filings.
         ITSAppUsesNonExemptEncryption: false
 
-  IcyWeaselTests:
+targets:
+  # Mac App Store edition (scripts/release.sh appstore|upload).
+  IcyGlobe:
+    templates: [IcyGlobeApp]
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Resources/IcyGlobe.entitlements
+    info:
+      path: Resources/Info.plist
+      properties: *appInfo
+
+  # GitHub / website edition (scripts/release.sh direct): the same app plus
+  # Sparkle, which installs signed updates from the GitHub releases.
+  IcyGlobeDirect:
+    templates: [IcyGlobeApp]
+    sources:
+      - path: Direct
+        excludes: ["*.plist", "*.entitlements"]
+    dependencies:
+      - package: Sparkle
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Direct/IcyGlobe.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIRECT_DISTRIBUTION"
+    info:
+      path: Direct/Info.plist
+      properties:
+        <<: *appInfo
+        # Every release uploads its own appcast.xml; "latest" always points at
+        # the newest one. Updates must be signed with this key.
+        SUFeedURL: https://github.com/perseus-sepahi/icyglobe/releases/latest/download/appcast.xml
+        SUPublicEDKey: 7m5a+aCudvhvdG+2rdNBx2bMH60m9Djck0BXWOrVAHs=
+        SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
+        SUScheduledCheckInterval: 86400
+        # The app is sandboxed: Sparkle's installer runs as its own service.
+        SUEnableInstallerLauncherService: true
+
+  IcyGlobeTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: Tests/IcyWeaselTests
+      - path: Tests/IcyGlobeTests
     dependencies:
-      - target: IcyWeasel
+      - target: IcyGlobe
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.icyweasel.browser.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Icy Weasel.app/Contents/MacOS/Icy Weasel"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/IcyGlobe.app/Contents/MacOS/IcyGlobe"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
 schemes:
-  IcyWeasel:
+  IcyGlobe:
     build:
       targets:
-        IcyWeasel: all
-        IcyWeaselTests: [test]
+        IcyGlobe: all
+        IcyGlobeTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - IcyWeaselTests
+        - IcyGlobeTests
+  IcyGlobeDirect:
+    build:
+      targets:
+        IcyGlobeDirect: all
+    run:
+      config: Debug
+    archive:
+      config: Release

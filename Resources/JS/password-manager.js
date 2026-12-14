@@ -1,5 +1,5 @@
 /*
- * Icy Weasel — password saving.
+ * IcyGlobe — password saving.
  *
  * Runs in the browser's isolated content world: it shares the page's DOM but
  * none of its JavaScript, so the page can't see it, call it or fake its messages.

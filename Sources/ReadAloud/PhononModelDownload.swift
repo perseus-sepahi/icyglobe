@@ -6,7 +6,7 @@ import Observation
 ///
 /// The model is CC BY-NC 4.0, so it never ships inside the app; it is offered
 /// as a separate, free download with its licence. The archive comes from
-/// Icy Weasel's own GitHub release (made by scripts/export-phonon-multilingual.sh)
+/// IcyGlobe's own GitHub release (made by scripts/export-phonon-multilingual.sh)
 /// and must match the SHA-256 pinned here before anything is unpacked.
 @MainActor
 @Observable
@@ -14,7 +14,7 @@ final class PhononModelDownload {
     static let shared = PhononModelDownload()
 
     static let model = PhononModel.multilingual40m
-    static let url = URL(string: "https://github.com/perseus-sepahi/icy-weasel/releases/download/phonon-40m-multilingual-1/phonon-40m-multilingual-coreml.zip")!
+    static let url = URL(string: "https://github.com/perseus-sepahi/icyglobe/releases/download/phonon-40m-multilingual-1/phonon-40m-multilingual-coreml.zip")!
     static let sha256 = "PENDING_EXPORT"
     static let byteCount: Int64 = 0
     /// False until the export is uploaded and its checksum pinned above;

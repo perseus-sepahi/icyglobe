@@ -1,4 +1,4 @@
-! Icy Weasel bundled seed list.
+! IcyGlobe bundled seed list.
 ! Purpose: block the highest-volume ad and tracking endpoints on first launch,
 ! before any network list has been fetched. Deliberately small and conservative.
 ! The full EasyList/EasyPrivacy set replaces this within seconds of first run.

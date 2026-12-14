@@ -1,4 +1,4 @@
-# Mac App Store listing — Icy Weasel 1.0
+# Mac App Store listing — IcyGlobe 1.1 (formerly Icy Weasel)
 
 Paste these into App Store Connect. Character limits are Apple's.
 The public text names no other company or product (trademark-safe for App Review).
@@ -7,17 +7,17 @@ The public text names no other company or product (trademark-safe for App Review
 
 | Field | Value |
 |---|---|
-| Name (30) | Icy Weasel |
+| Name (30) | IcyGlobe (was Icy Weasel until 1.1) |
 | Subtitle (30) | Private browser, no ads |
 | Bundle ID | com.icyweasel.browser |
-| SKU | ICYWEASEL-MAC-1 |
+| SKU | ICYWEASEL-MAC-1 (fixed: an SKU never changes) |
 | Primary category | Productivity |
 | Secondary category | Utilities |
 | Price | Free |
 | Copyright | © 2026 Mohammadreza Sepahi |
-| Privacy policy URL | https://perseus-sepahi.github.io/icy-weasel/privacy.html (change if the site lives elsewhere) |
-| Support URL | https://perseus-sepahi.github.io/icy-weasel/support.html |
-| Marketing URL | https://perseus-sepahi.github.io/icy-weasel/ |
+| Privacy policy URL | https://perseus-sepahi.github.io/icyglobe/privacy.html |
+| Support URL | https://perseus-sepahi.github.io/icyglobe/support.html |
+| Marketing URL | https://perseus-sepahi.github.io/icyglobe/ |
 
 ## Promotional text (170)
 
@@ -25,7 +25,7 @@ Blocks ads, trackers, pop-ups and video ads before they load. No account, no tel
 
 ## Description (4,000)
 
-Icy Weasel is a web browser for Mac that stops ads and trackers before they load, hides you from fingerprinting, and refuses insecure connections by default.
+IcyGlobe is a web browser for Mac that stops ads and trackers before they load, hides you from fingerprinting, and refuses insecure connections by default.
 
 WHAT IT BLOCKS
 • Ads and trackers, using nearly 250,000 rules from popular open-source filter lists, compiled into the browser's native content blocker
@@ -37,7 +37,7 @@ WHAT IT BLOCKS
 • Plain HTTP: every site loads over HTTPS, with a clear warning if it can't
 
 SAFER JAVASCRIPT
-By default Icy Weasel runs pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Reading sites feel the same. For a heavy web app you trust, switch that one site to Full speed from the shield.
+By default IcyGlobe runs pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Reading sites feel the same. For a heavy web app you trust, switch that one site to Full speed from the shield.
 
 EVERYTHING ELSE
 • Saves passwords in your Mac's keychain and fills them when you click the key in the address bar; imports passwords exported from other browsers
@@ -58,6 +58,10 @@ Browser extensions are not supported.
 
 ad blocker,privacy,browser,tracker,adblock,secure,web,private,popup,fingerprint,https,anti tracking
 
+## What's new (version 1.1)
+
+Icy Weasel is now IcyGlobe, with a new snow globe icon. Same browser, same protections: your history, settings and saved passwords carry over.
+
 ## What's new (version 1.0)
 
 First release.
@@ -76,7 +80,7 @@ Already answered in the build (ITSAppUsesNonExemptEncryption = NO): the app only
 
 ## Notes for App Review
 
-Icy Weasel is a WebKit browser. No sign-in is needed. To see blocking, open any news site; the shield in the toolbar shows the estimated number of blocked items, and its panel turns each protection off for one site.
+IcyGlobe is a WebKit browser. No sign-in is needed. To see blocking, open any news site; the shield in the toolbar shows the estimated number of blocked items, and its panel turns each protection off for one site.
 
 The page assistant (sparkle button) is optional and only works with Ollama installed on the same Mac; without it, the panel explains how to set it up. It connects to localhost only, which is why NSAllowsLocalNetworking is set. NSAllowsArbitraryLoadsInWebContent is set because users can visit any website; the app's own requests use HTTPS.
 

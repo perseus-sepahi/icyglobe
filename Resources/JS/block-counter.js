@@ -1,5 +1,5 @@
 /*
- * Icy Weasel — block estimator.
+ * IcyGlobe — block estimator.
  *
  * WebKit does not report content-rule-list blocks back to the host app; the
  * rules are evaluated inside the network process and the page simply never sees

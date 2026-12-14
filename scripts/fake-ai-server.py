@@ -4,7 +4,7 @@ start_llama_server.sh runs): GET /v1/models and streamed POST /v1/chat/completio
 
 Used by AIProviderTests, which can't host a server inside the app sandbox:
     python3 scripts/fake-ai-server.py 18431 &
-    TEST_RUNNER_IW_FAKE_AI_PORT=18431 xcodebuild ... -only-testing:IcyWeaselTests/AIProviderTests
+    TEST_RUNNER_IW_FAKE_AI_PORT=18431 xcodebuild ... -only-testing:IcyGlobeTests/AIProviderTests
 Requests are kept in memory; GET /debug/requests returns them so the sandboxed
 test can check what was sent.
 GET /login and /done are two plain pages for PasswordTests, which needs real
