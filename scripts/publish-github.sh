@@ -21,5 +21,8 @@ if ! gh release view "$TAG" >/dev/null 2>&1; then
     gh release create "$TAG" --draft --title "IcyGlobe ${VERSION%.0}" --notes-file "$NOTES"; fi
 fi
 gh release upload "$TAG" --clobber "$OUT/IcyGlobe.dmg" "$OUT/IcyGlobe-$VERSION.dmg" "$OUT/IcyGlobe-$VERSION.zip" "$OUT/SHA256SUMS.txt" "$OUT/appcast.xml"
+# Old links (Icy Weasel 1.0, other sites) ask for releases/latest/download/IcyWeasel.dmg.
+cp "$OUT/IcyGlobe.dmg" "$OUT/IcyWeasel.dmg"
+gh release upload "$TAG" --clobber "$OUT/IcyWeasel.dmg"
 gh release edit "$TAG" --draft=false --latest
 echo "Published: $(gh release view "$TAG" --json url --jq .url)"

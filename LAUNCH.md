@@ -29,10 +29,11 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 ### Still to do
 1. Notarization credentials: `xcrun notarytool store-credentials icyweasel-notary --apple-id <Apple ID> --team-id ZY74XX7D42`.
 2. `scripts/publish-github.sh` (rebuilds, notarizes, uploads the DMG, zip, checksums and appcast.xml).
-   Also attach the DMG as `IcyWeasel.dmg`, so old download links keep working.
+   It also attaches the DMG as `IcyWeasel.dmg`, so old download links keep working.
 3. Rename the GitHub repo `icy-weasel` → `icyglobe`, push, and set the homepage to
    https://perseus-sepahi.github.io/icyglobe/.
 4. Personal website: commit and push the renamed entry and the redirects from the old addresses.
 5. App Store Connect: new version 1.1, name IcyGlobe, What's New from `distribution/AppStore.md`,
    URLs to /icyglobe/, the new first screenshot, build 8, then Submit for Review.
-6. GitHub release v1.0.0 (Icy Weasel 1.0): delete it once the owner confirms.
+6. GitHub release v1.0.0 (Icy Weasel 1.0): the owner approved deleting it (2026-12-14). Do it right after
+   v1.1.0 is live, so releases/latest never points at nothing. Keep the git tag.
