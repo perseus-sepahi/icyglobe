@@ -20,20 +20,24 @@ history, settings and passwords.
 | Edition | Target | Updates | Status |
 |---|---|---|---|
 | Mac App Store | `IcyGlobe` | App Store | 1.1.0 (build 8) submitted for review 2026-12-14 as IcyGlobe (App Store Connect accepted the name). Screenshots: the old New Tab one (showing Icy Weasel) was removed; three remain. Add `distribution/screenshots/1-new-tab.png` back as the first screenshot in the next version |
-| GitHub / website | `IcyGlobeDirect` | Sparkle, from `releases/latest/download/appcast.xml` | Built and signed; waiting for notarization, then the v1.1.0 release |
+| GitHub / website | `IcyGlobeDirect` | Sparkle, from `releases/latest/download/appcast.xml` | v1.1.0 published 2026-12-14, notarized and stapled; live feed checked: build 8, EdDSA signature valid for the downloaded DMG |
 
 Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 `macOS/Direct/sparkle-public-key.txt`. Export a backup: the Sparkle tool
 `generate_keys --account icyglobe -x <file>`, stored somewhere safe.
 
-### Still to do
-1. Notarization credentials: `xcrun notarytool store-credentials icyweasel-notary --apple-id <Apple ID> --team-id ZY74XX7D42`.
-2. `scripts/publish-github.sh` (rebuilds, notarizes, uploads the DMG, zip, checksums and appcast.xml).
-   It also attaches the DMG as `IcyWeasel.dmg`, so old download links keep working.
-3. Rename the GitHub repo `icy-weasel` → `icyglobe`, push, and set the homepage to
-   https://perseus-sepahi.github.io/icyglobe/.
-4. Personal website: commit and push the renamed entry and the redirects from the old addresses.
-5. App Store Connect: done (submitted). Next version: support and marketing URLs to /icyglobe/,
-   and the new New Tab screenshot as the first screenshot.
-6. GitHub release v1.0.0 (Icy Weasel 1.0): the owner approved deleting it (2026-12-14). Do it right after
-   v1.1.0 is live, so releases/latest never points at nothing. Keep the git tag.
+### Done 2026-12-14
+- Notary profile `icyweasel-notary` saved (Apple ID william.sepahi@gmail.com).
+- Repo renamed `icy-weasel` → `icyglobe` (GitHub redirects the old address); homepage and description updated.
+- Release v1.1.0: IcyGlobe.dmg, IcyGlobe-1.1.0.dmg/.zip, SHA256SUMS.txt, appcast.xml, and IcyWeasel.dmg for old links.
+- Release v1.0.0 (Icy Weasel 1.0) deleted with the owner's approval; the git tag is kept.
+- Project site at https://perseus-sepahi.github.io/icyglobe/; personal website entry at /software/icyglobe/;
+  /icy-weasel/ (index, privacy, support) and /software/icy-weasel/ forward to the new pages.
+- App Store 1.1.0 (build 8) submitted for review.
+
+### Next version
+- App Store: add `distribution/screenshots/1-new-tab.png` back as the first screenshot; point support and
+  marketing URLs at /icyglobe/.
+- Trademark searches for "IcyGlobe" (USPTO, CIPO, WIPO; classes 9 and 42).
+- Revoke and replace the app-specific password saved in `icyweasel-notary` (it was pasted in a chat),
+  then rerun `store-credentials` with the new one.
