@@ -41,3 +41,17 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - Trademark searches for "IcyGlobe" (USPTO, CIPO, WIPO; classes 9 and 42).
 - Revoke and replace the app-specific password saved in `icyweasel-notary` (it was pasted in a chat),
   then rerun `store-credentials` with the new one.
+
+## iPhone and iPad, 1.1.0 (build 8) — 2026-12-16
+
+- Source in `iOS version/`, built from the same `Shared/` code as the Mac app; pushed to GitHub.
+- Tested on the iOS 27.2 simulator (iPhone 18 Pro Max, iPad Pro 13-inch M5): browsing, shield
+  panel, private browsing, tab overview, suggestions, Settings, session restore, Read Page Aloud
+  with Phonon. 89 shared tests pass on iOS; the Mac suite still passes all 189.
+  Not tried on a real device: Face ID, memory pressure and Phonon on the Neural Engine.
+- Minimum iOS 18.0. Hardened JavaScript (no JIT) needs iOS 26.4; engine-level HTTPS-only 18.2.
+- Build 8 uploaded to App Store Connect 2026-12-16 (`scripts/release.sh ios-upload`).
+- Listing text and screenshots: `iOS version/AppStore/Listing.md`, `iOS version/AppStore/Screenshots/`.
+- Still to do: App Store Connect › Add Platform › iOS on the IcyGlobe record, fill the version page
+  from Listing.md, upload the screenshots, select build 8, submit. Then the websites say
+  "Mac, iPhone and iPad" once Apple approves it.
