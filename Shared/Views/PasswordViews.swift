@@ -1,5 +1,10 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+import UniformTypeIdentifiers
+#endif
 import LocalAuthentication
 import UniformTypeIdentifiers
 
@@ -27,6 +32,7 @@ struct PasswordSaveBar: View {
     private var label: String { offer.username.isEmpty ? "this account" : offer.username }
 }
 
+#if os(macOS)
 /// The key in the address bar: fills a saved sign-in, only when clicked.
 struct PasswordFillButton: View {
     let tab: Tab
@@ -46,6 +52,7 @@ struct PasswordFillButton: View {
         .help("Fill a saved password")
     }
 }
+#endif
 
 /// Settings > Passwords.
 struct PasswordSettingsView: View {
@@ -92,6 +99,7 @@ struct PasswordSettingsView: View {
                 Text("Saved passwords")
             }
 
+            #if os(macOS)
             Section {
                 HStack {
                     Button("Import Passwords…") { importCSV() }
@@ -106,6 +114,7 @@ struct PasswordSettingsView: View {
                     and import it here. Delete the CSV afterwards: it holds your passwords in plain text.
                     """)
             }
+            #endif
 
             if !settings.neverSavePasswordHosts.isEmpty {
                 Section("Never saved for") {
@@ -146,10 +155,17 @@ struct PasswordSettingsView: View {
     private func copy(_ login: SavedLogin) async {
         guard await authenticate("copy the password for \(login.host)"),
               let password = PasswordStore.password(for: login) else { return }
+        #if os(macOS)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(password, forType: .string)
+        #else
+        // This device only (never Universal Clipboard), and gone after 90 seconds.
+        UIPasteboard.general.setItems([[UTType.plainText.identifier: password]],
+                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(90)])
+        #endif
     }
 
+    #if os(macOS)
     private func importCSV() {
         let panel = NSOpenPanel()
         panel.message = "Choose a password export (CSV) from Google Password Manager, Chrome, Safari or another password manager."
@@ -162,4 +178,5 @@ struct PasswordSettingsView: View {
         importResult = "Imported \(saved) password\(saved == 1 ? "" : "s")" + (skipped > 0 ? ", skipped \(skipped)." : ".")
         reload()
     }
+    #endif
 }

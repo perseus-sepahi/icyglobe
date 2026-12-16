@@ -84,7 +84,7 @@ struct AssistantPanel: View {
             }
             Divider()
             Button("Look for Models Again") { Task { await assistant.refreshModels() } }
-            SettingsLink { Text("AI Settings…") }
+            AppSettingsLink { Text("AI Settings…") }
         } label: {
             Text(assistant.selected.map { $0.displayName } ?? (assistant.status == .checking ? "Looking…" : "No model"))
                 .font(.system(size: 11)).lineLimit(1).truncationMode(.middle)
@@ -151,7 +151,7 @@ struct AssistantPanel: View {
             }
             HStack {
                 Button("Check Again") { Task { await assistant.refreshModels() } }
-                SettingsLink { Text("AI Settings…") }
+                AppSettingsLink { Text("AI Settings…") }
             }
             .controlSize(.small)
             Spacer()

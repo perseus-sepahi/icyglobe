@@ -13,7 +13,11 @@ struct FindBar: View {
                 .textFieldStyle(.plain)
                 .tint(Theme.selection)
                 .focused($focused)
+                #if os(macOS)
                 .onSubmit { search(backwards: NSEvent.modifierFlags.contains(.shift)) }
+                #else
+                .onSubmit { search(backwards: false) }
+                #endif
                 .frame(maxWidth: 260)
             if found == false {
                 Text("Not found").font(.system(size: 11)).foregroundStyle(Theme.warning)

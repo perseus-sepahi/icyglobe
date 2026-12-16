@@ -1,5 +1,7 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#endif
 import UniformTypeIdentifiers
 
 /// Settings > AI: what's running on this Mac, extra local servers, and cloud
@@ -23,7 +25,9 @@ struct AISettingsView: View {
     var body: some View {
         @Bindable var settings = services.settings
         Form {
-            localSection(settings)
+            #if os(macOS)
+            localSection(settings)  // an iPhone or iPad has no local model servers
+            #endif
             cloudSection(settings)
             addSection(settings)
         }
@@ -32,6 +36,7 @@ struct AISettingsView: View {
         .task { await checkKeys() }
     }
 
+    #if os(macOS)
     // MARK: On this Mac
 
     private func localSection(_ settings: BrowserSettings) -> some View {
@@ -93,6 +98,7 @@ struct AISettingsView: View {
     }
 
     // MARK: Cloud
+    #endif
 
     private func cloudSection(_ settings: BrowserSettings) -> some View {
         Section {
@@ -169,6 +175,7 @@ struct AISettingsView: View {
 
     // MARK: Actions
 
+    #if os(macOS)
     private func chooseLauncher(_ settings: BrowserSettings) {
         let panel = NSOpenPanel()
         panel.message = "Choose the script that starts your model server, for example Bonsai-demo/scripts/start_llama_server.sh"
@@ -184,6 +191,8 @@ struct AISettingsView: View {
         settings.localAILaunchers.append(LocalAILauncher(name: defaults.name, bookmark: bookmark, port: defaults.port))
         Task { await scan() }
     }
+
+    #endif
 
     private func scan() async {
         scanning = true

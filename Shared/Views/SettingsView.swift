@@ -21,7 +21,7 @@ struct SettingsView: View {
     }
 }
 
-private struct ProtectionSettings: View {
+struct ProtectionSettings: View {
     @Environment(AppServices.self) private var services
 
     var body: some View {
@@ -71,7 +71,7 @@ private struct ProtectionSettings: View {
     }
 }
 
-private struct FilterListSettings: View {
+struct FilterListSettings: View {
     @Environment(AppServices.self) private var services
 
     var body: some View {
@@ -134,7 +134,7 @@ private struct FilterListSettings: View {
     }
 }
 
-private struct GeneralSettings: View {
+struct GeneralSettings: View {
     @Environment(AppServices.self) private var services
 
     var body: some View {
@@ -196,7 +196,7 @@ private struct GeneralSettings: View {
     }
 }
 
-private struct ReadAloudSettings: View {
+struct ReadAloudSettings: View {
     @Bindable var settings: BrowserSettings
     @State private var preview: PageReader?
     @State private var previewLanguage: String?
@@ -334,7 +334,7 @@ private struct ReadAloudSettings: View {
     }
 }
 
-private struct PrivacyDataSettings: View {
+struct PrivacyDataSettings: View {
     @Environment(AppServices.self) private var services
     @State private var clearing = false
     @State private var lastCleared: Date?
