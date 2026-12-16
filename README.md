@@ -2,10 +2,10 @@
 
 *Formerly Icy Weasel.*
 
-A macOS browser built for security first, blocking second, and speed close behind.
-Native Swift/SwiftUI on WebKit, with a filter compiler, fingerprinting defence and
-security policy layer that were each verified against the real engine rather than
-written from documentation.
+A browser for Mac, iPhone and iPad, built for security first, blocking second, and
+speed close behind. Native Swift/SwiftUI on WebKit, with a filter compiler,
+fingerprinting defence and security policy layer that were each verified against the
+real engine rather than written from documentation.
 
 > **Engine: WebKit, not Chromium.** A Chromium fork needs ~70–100 GB of build space
 > (this machine had 96 GB free) and hours per build; embedding Chromium via CEF means
@@ -392,6 +392,36 @@ Gradium's pinned release into `ThirdParty/Phonon`, checking each against a fixed
 SHA-256; they are kept out of git. Without them the app still builds and reads aloud
 with Apple's voices. `scripts/release.sh` always fetches them.
 
+## iPhone and iPad
+
+The iOS app lives in `iOS version/` and compiles the same `Shared/` code as the Mac
+app: the filter compiler and blocking engine, site policy, fingerprint defence, link
+cleaning, passwords in the keychain, Read Page Aloud with Phonon, the page assistant
+(cloud providers with your own key; an iPhone has no local model servers), history,
+bookmarks and the New Tab page, shield panel and Settings views. A fix to blocking or
+security reaches both apps in one commit.
+
+- **iPhone:** the address bar and toolbar sit at the bottom, like Safari. The tab
+  overview shows snapshots of awake tabs. Private browsing is a separate browser with
+  its own throwaway data store, ended by "Close All".
+- **iPad:** a tab strip and toolbar along the top, several windows, and the Mac's
+  keyboard shortcuts (⌘T, ⌘W, ⌘L, ⌘R, ⌥⌘P for the shield, ⌥⌘R for Read Aloud).
+- **Platform layer:** `Shared/Support/Platform.swift` gives a tab its dialogs, sign-in
+  prompts, "open in another app?" confirmation and printing from each app (Mac sheets
+  in `Sources/Platform/`, UIKit alerts in `iOS version/Sources/Platform/`). The real-tap
+  check that stops a page's synthetic clicks from opening tabs watches touches on iOS.
+- On iOS the web view uses Safari's own user agent for the device, Find on Page uses
+  the system find bar, and downloads go to IcyGlobe's folder in the Files app.
+
+```bash
+xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobeiOS \
+  -destination "platform=iOS Simulator,name=iPhone 17" test   # 89 shared tests on iOS
+scripts/release.sh ios-upload                                   # archive and upload to App Store Connect
+```
+
+It is the same app as on the Mac in App Store Connect (same bundle ID), so one
+purchase covers both. App Store screenshots are in `iOS version/AppStore/Screenshots/`.
+
 ## Testing
 
 ```bash
@@ -417,14 +447,17 @@ page-load ablations behind the speed numbers above.
 ## Layout
 
 ```
-Direct/       the GitHub edition's updater (Sparkle), Info.plist and entitlements
-Sources/
-  App/        entry point, menus, settings
-  Browser/    window, tabs, toolbar, shield panel, downloads, find, web view factory
+Shared/       compiled into the Mac and the iOS app
   Blocking/   ABP parser → layered WebKit rule compiler → cached rule-list store
-  ReadAloud/  Read Page Aloud: page text, Phonon engine, playback
+  Browser/    tabs, browser model, history and bookmarks, downloads, web view factory
   Security/   site policy, URL sanitiser, script injection
-  Support/    settings, theme
+  ReadAloud/  Read Page Aloud: page text, Phonon engine, playback
+  Assistant/  AI providers and the page assistant
+  Views/      New Tab page, shield panel, assistant, passwords, Settings sections
+  Support/    settings, theme, the platform layer
+Sources/      Mac only: app, menus, window, tab strip, toolbar, input tracking
+Direct/       the GitHub edition's updater (Sparkle), Info.plist and entitlements
+iOS version/  iPhone and iPad: app, screens, platform layer, App Store files
 Resources/
   JS/         fingerprint-defense.js (page world), block-counter.js (isolated world)
   Seed/       first-launch filter list

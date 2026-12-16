@@ -11,6 +11,9 @@
 #                                  API key is configured (see below).
 #   scripts/release.sh upload      Archive and upload to App Store Connect using
 #                                  the Apple account signed in to Xcode.
+#   scripts/release.sh ios-upload  The iPhone and iPad app: archive into
+#                                  "iOS version/AppStore/Archive.noindex" and upload
+#                                  it the same way (same app record, same bundle ID).
 #
 # One-time setup, done by you (the script never handles passwords):
 #   Notarization:  xcrun notarytool store-credentials icyweasel-notary \
@@ -127,9 +130,29 @@ upload() {
     -exportPath "$OUT/appstore-upload" -allowProvisioningUpdates 2>&1 | grep -vE "Progress [0-9]+%|^\s*$|IDEDistribution"
 }
 
+ios_upload() {
+  scripts/fetch-phonon.sh
+  xcodegen generate >/dev/null
+  local dir="iOS version/AppStore"
+  local ARCHIVE="$dir/Archive.noindex/$APP_NAME.xcarchive"
+  rm -rf "$ARCHIVE"
+  # Automatic signing through the Apple account in Xcode: it makes the App Store
+  # profile for the iOS app itself. (.noindex keeps Spotlight from listing it.)
+  xcodebuild archive -project IcyGlobe.xcodeproj -scheme IcyGlobeiOS -configuration Release \
+    -archivePath "$ARCHIVE" -destination "generic/platform=iOS" -clonedSourcePackagesDirPath "$PACKAGES" \
+    -allowProvisioningUpdates DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic \
+    | grep -E "error:|warning: .*sign|\*\* ARCHIVE" || true
+  [[ -d "$ARCHIVE" ]] || { echo "Archive failed"; exit 1; }
+  # The iOS app must not carry the Mac's updater either.
+  [[ ! -e "$ARCHIVE/Products/Applications/$APP_NAME.app/Frameworks/Sparkle.framework" ]] || { echo "!! Sparkle in the iOS build."; exit 1; }
+  xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist scripts/ExportOptions-AppStoreUpload.plist \
+    -exportPath "$dir/upload.noindex" -allowProvisioningUpdates 2>&1 | grep -vE "Progress [0-9]+%|^\s*$|IDEDistribution"
+}
+
 case "${1:-}" in
-  direct)   direct ;;
-  appstore) appstore ;;
-  upload)   upload ;;
-  *) echo "usage: scripts/release.sh direct|appstore|upload"; exit 2 ;;
+  direct)     direct ;;
+  appstore)   appstore ;;
+  upload)     upload ;;
+  ios-upload) ios_upload ;;
+  *) echo "usage: scripts/release.sh direct|appstore|upload|ios-upload"; exit 2 ;;
 esac
