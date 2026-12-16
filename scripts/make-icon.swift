@@ -6,7 +6,11 @@ import ImageIO
 import UniformTypeIdentifiers
 
 let S: CGFloat = 1024
-let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon-1024.png"
+let args = CommandLine.arguments.dropFirst()
+/// `--ios`: an opaque, full-bleed square. iOS rounds the corners itself and
+/// rejects transparency, so the Mac's margin, rounded body and shadow go.
+let ios = args.contains("--ios")
+let out = args.first { !$0.hasPrefix("--") } ?? "icon-1024.png"
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
@@ -21,17 +25,24 @@ func gradient(_ stops: [(CGFloat, CGColor)]) -> CGGradient {
 
 let ctx = CGContext(data: nil, width: Int(S), height: Int(S), bitsPerComponent: 8,
                     bytesPerRow: 0, space: space,
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                    bitmapInfo: (ios ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue)!
 // Work in top-down coordinates.
 ctx.translateBy(x: 0, y: S)
 ctx.scaleBy(x: 1, y: -1)
+if ios {
+    // Scale the Mac's 824-point body up to the whole canvas.
+    let k = S / 824
+    ctx.scaleBy(x: k, y: k)
+    ctx.translateBy(x: -100, y: -100)
+}
 
 // MARK: Rounded-square background (macOS grid: 824pt body, 100pt margin)
 let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-let bodyPath = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
+let bodyPath = ios ? CGPath(rect: body, transform: nil)
+                  : CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
 
 ctx.saveGState()
-ctx.setShadow(offset: CGSize(width: 0, height: 10), blur: 28, color: rgb(0x000000, 0.35))
+if !ios { ctx.setShadow(offset: CGSize(width: 0, height: 10), blur: 28, color: rgb(0x000000, 0.35)) }
 ctx.addPath(bodyPath); ctx.setFillColor(rgb(0x0A3766)); ctx.fillPath()
 ctx.restoreGState()
 

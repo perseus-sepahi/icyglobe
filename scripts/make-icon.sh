@@ -13,5 +13,7 @@ done
 sips -z 256 256 "$tmp/icon-1024.png" --out site/assets/icon-256.png >/dev/null
 sips -z 64 64 "$tmp/icon-1024.png" --out site/assets/favicon-64.png >/dev/null
 cp "$tmp/icon-1024.png" distribution/icon-1024.png
+# iPhone and iPad: opaque and full-bleed (iOS rounds the corners).
+swift scripts/make-icon.swift --ios "iOS version/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png" >/dev/null
 rm -rf "$tmp"
-echo "Icon written to $set_dir, site/assets and distribution/icon-1024.png"
+echo "Icon written to $set_dir, the iOS asset catalog, site/assets and distribution/icon-1024.png"

@@ -8,3 +8,6 @@ dist/
 *.mov
 ThirdParty/Phonon/
 build/SourcePackages/
+
+# iOS build output
+iOS version/AppStore/Archive.noindex/

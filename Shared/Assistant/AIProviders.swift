@@ -1,5 +1,7 @@
 import Foundation
+#if os(macOS)
 import AppKit
+#endif
 import Security
 
 // MARK: - Sources and models
@@ -268,9 +270,13 @@ enum LocalAIDiscovery {
     /// Installed apps whose server isn't answering right now.
     @MainActor
     static func stoppedApps(running: Set<Int>) -> [StartableApp] {
-        startableApps.filter {
+        #if os(macOS)
+        return startableApps.filter {
             !running.contains($0.port) && NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleID) != nil
         }
+        #else
+        return [] // an iPhone or iPad has no local model servers to start
+        #endif
     }
 
     static let probeSession: URLSession = {
@@ -593,14 +599,21 @@ struct LocalAILauncher: Codable, Identifiable, Hashable, Sendable {
     }
 
     func resolvedURL() -> URL? {
+        #if os(macOS)
         var stale = false
         return try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil,
                         bookmarkDataIsStale: &stale)
+        #else
+        return nil
+        #endif
     }
 
     /// Opens the script in Terminal, which runs it in a window the user can see and stop.
     @MainActor
     func start() -> Bool {
+        #if !os(macOS)
+        return false
+        #else
         guard let url = resolvedURL(),
               let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else { return false }
         let scoped = url.startAccessingSecurityScopedResource()
@@ -610,5 +623,6 @@ struct LocalAILauncher: Codable, Identifiable, Hashable, Sendable {
             if scoped { url.stopAccessingSecurityScopedResource() }
         }
         return true
+        #endif
     }
 }

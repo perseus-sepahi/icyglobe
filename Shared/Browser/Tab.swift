@@ -1,6 +1,8 @@
 import Foundation
 import WebKit
-import AppKit
+#if os(macOS)
+import AppKit // NSOpenPanel for <input type="file">
+#endif
 import Observation
 import os
 
@@ -70,7 +72,7 @@ final class Tab: NSObject, Identifiable {
     /// without the page changing, and the recorded WKFrameInfo would be stale.
     private var passwordOrigin: String?
     var lastActive = Date()
-    var favicon: NSImage?
+    var favicon: PlatformImage?
 
     private(set) var webView: WKWebView?
     private var interactionState: Any?
@@ -254,10 +256,8 @@ final class Tab: NSObject, Identifiable {
     }
 
     func printPage() {
-        guard let webView, let window = webView.window else { return }
-        let operation = webView.printOperation(with: NSPrintInfo.shared)
-        operation.view?.frame = webView.bounds
-        operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+        guard let webView else { return }
+        TabPrompts.presenter?.print(webView)
     }
 
     func reload()   { webView?.reloadFromOrigin() }
@@ -317,7 +317,7 @@ extension Tab: WKNavigationDelegate {
         // This Mac has no certificate for localhost: WebKit's HTTPS upgrade would
         // fail and leave a blank page. Local servers (AI tools, dev servers) load
         // as requested, matching the loopback exemption in the security rules.
-        if #available(macOS 15.2, *), Self.isLoopback(target) {
+        if #available(macOS 15.2, iOS 18.2, *), Self.isLoopback(target) {
             preferences.preferredHTTPSNavigationPolicy = .keepAsRequested
         }
 
@@ -329,12 +329,19 @@ extension Tab: WKNavigationDelegate {
         // Only for a real ⌘-click: a script's fake one would open tabs without
         // limit. Only http(s): a data: page opened by the app would escape
         // WebKit's block on top-level data: navigations.
+        // (An iPad with a keyboard reports ⌘ from iOS 18.4 on.)
+        let navigationModifiers: (command: Bool, shift: Bool)
+        if #available(iOS 18.4, *) {
+            navigationModifiers = (navigationAction.modifierFlags.contains(.command), navigationAction.modifierFlags.contains(.shift))
+        } else {
+            navigationModifiers = (false, false)
+        }
         if userActivated,
-           navigationAction.modifierFlags.contains(.command),
+           navigationModifiers.command,
            activation?.modifiers.contains(.command) == true,
            ["http", "https"].contains(target.scheme?.lowercased() ?? "") {
             decisionHandler(.cancel, preferences)
-            owner?.openTab(url: target, inBackground: !navigationAction.modifierFlags.contains(.shift),
+            owner?.openTab(url: target, inBackground: !navigationModifiers.shift,
                            isPrivate: isPrivate, inheritGroupFrom: self)
             return
         }
@@ -355,7 +362,7 @@ extension Tab: WKNavigationDelegate {
             return
         case .confirm(let scheme):
             decisionHandler(.cancel, preferences)
-            confirmExternalOpen(target, scheme: scheme, from: webView.url)
+            TabPrompts.presenter?.confirmExternalOpen(target, scheme: scheme, pageHost: webView.url?.host, in: webView)
             return
         }
 
@@ -416,24 +423,6 @@ extension Tab: WKNavigationDelegate {
         }
 
         decisionHandler(.allow, preferences)
-    }
-
-    private func confirmExternalOpen(_ url: URL, scheme: String, from page: URL?) {
-        let appName = NSWorkspace.shared.urlForApplication(toOpen: url)
-            .map { FileManager.default.displayName(atPath: $0.path) }
-        guard let appName else { return } // nothing handles it; nothing to ask
-        let alert = NSAlert()
-        alert.messageText = "Open \(appName)?"
-        alert.informativeText = "\(page?.host ?? "This page") wants to open a \(scheme): link in \(appName)."
-        alert.addButton(withTitle: "Open")
-        alert.addButton(withTitle: "Cancel")
-        alert.alertStyle = .warning
-        // Cancel is the default: a stray Return must not launch another app.
-        alert.buttons[0].keyEquivalent = ""
-        alert.buttons[1].keyEquivalent = "\r"
-        if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(url)
-        }
     }
 
     /// Anything WebKit cannot display, or that the server marks as an
@@ -554,31 +543,18 @@ extension Tab: WKNavigationDelegate {
         // Only the site you are on may ask. A third-party frame or image
         // asking for a password is a classic way to phish one.
         let pageSite = PublicSuffix.registrableDomain(of: mainFrameTarget ?? webView.url)
-        guard let pageSite, PublicSuffix.registrableDomain(ofHost: space.host) == pageSite,
-              let window = webView.window else {
+        guard let pageSite, PublicSuffix.registrableDomain(ofHost: space.host) == pageSite else {
             completionHandler(.performDefaultHandling, nil); return
         }
-        let alert = NSAlert()
-        alert.messageText = "Sign in to \(space.host)"
-        alert.informativeText = space.receivesCredentialSecurely
-            ? "This site is asking for a username and password."
-            : "This site is asking for a username and password over a connection that does not protect them."
-        let user = NSTextField(frame: NSRect(x: 0, y: 30, width: 260, height: 24)); user.placeholderString = "Username"
-        let pass = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24)); pass.placeholderString = "Password"
-        let stack = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 54)); stack.addSubview(user); stack.addSubview(pass)
-        alert.accessoryView = stack
-        alert.addButton(withTitle: "Sign In"); alert.addButton(withTitle: "Cancel")
-        alert.window.initialFirstResponder = user
-        // A sheet on this window, not an app-wide modal: the prompt is visibly
-        // attached to the page that asked.
-        alert.beginSheetModal(for: window) { response in
-            if response == .alertFirstButtonReturn {
+        let shown = TabPrompts.presenter?.credentials(host: space.host, secure: space.receivesCredentialSecurely, in: webView) { login in
+            if let login {
                 // Session-only: never written to the keychain without being asked.
-                completionHandler(.useCredential, URLCredential(user: user.stringValue, password: pass.stringValue, persistence: .forSession))
+                completionHandler(.useCredential, URLCredential(user: login.user, password: login.password, persistence: .forSession))
             } else {
                 completionHandler(.cancelAuthenticationChallenge, nil)
             }
-        }
+        } ?? false
+        if !shown { completionHandler(.performDefaultHandling, nil) }
     }
 
     /// Fits the web view to the site it is about to show: that site's rule
@@ -649,50 +625,46 @@ extension Tab: WKUIDelegate {
         "\(frame.securityOrigin.host.isEmpty ? "This page" : frame.securityOrigin.host) says"
     }
 
-    /// Shows a page's dialog as a sheet on its own window. From the second
-    /// dialog on, the user can stop the page from showing more; suppressed or
+    /// Shows a page's dialog on the tab's own screen. From the second dialog
+    /// on, the user can stop the page from showing more; suppressed or
     /// window-less dialogs resolve as if dismissed.
-    private func present(_ alert: NSAlert, in webView: WKWebView, dismissed: @escaping () -> Void,
-                         completion: @escaping (NSApplication.ModalResponse) -> Void) {
-        guard !dialogsSuppressed, let window = webView.window else { dismissed(); return }
+    private func runDialog(dismissed: () -> Void,
+                           show: (_ presenter: TabPromptPresenter, _ offerSuppress: Bool, _ suppress: @escaping (Bool) -> Void) -> Bool) {
+        guard !dialogsSuppressed, let presenter = TabPrompts.presenter else { dismissed(); return }
         dialogCount += 1
-        if dialogCount > 1 {
-            alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "Don't show more dialogs from this page"
+        let shown = show(presenter, dialogCount > 1) { [weak self] suppress in
+            if suppress { self?.dialogsSuppressed = true }
         }
-        alert.beginSheetModal(for: window) { [weak self] response in
-            if alert.suppressionButton?.state == .on { self?.dialogsSuppressed = true }
-            completion(response)
-        }
+        if !shown { dismissed() }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        let alert = NSAlert(); alert.messageText = dialogTitle(frame); alert.informativeText = String(message.prefix(2000))
-        alert.addButton(withTitle: "OK")
-        present(alert, in: webView, dismissed: completionHandler) { _ in completionHandler() }
+        let title = dialogTitle(frame), text = String(message.prefix(2000))
+        runDialog(dismissed: completionHandler) { presenter, offer, suppress in
+            presenter.alert(title: title, message: text, in: webView, offerSuppress: offer) { suppress($0); completionHandler() }
+        }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        let alert = NSAlert(); alert.messageText = dialogTitle(frame); alert.informativeText = String(message.prefix(2000))
-        alert.addButton(withTitle: "OK"); alert.addButton(withTitle: "Cancel")
-        present(alert, in: webView, dismissed: { completionHandler(false) }) {
-            completionHandler($0 == .alertFirstButtonReturn)
+        let title = dialogTitle(frame), text = String(message.prefix(2000))
+        runDialog(dismissed: { completionHandler(false) }) { presenter, offer, suppress in
+            presenter.confirm(title: title, message: text, in: webView, offerSuppress: offer) { ok, s in suppress(s); completionHandler(ok) }
         }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
-        let alert = NSAlert(); alert.messageText = dialogTitle(frame); alert.informativeText = String(prompt.prefix(2000))
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24)); field.stringValue = defaultText ?? ""
-        alert.accessoryView = field; alert.addButton(withTitle: "OK"); alert.addButton(withTitle: "Cancel")
-        alert.window.initialFirstResponder = field
-        present(alert, in: webView, dismissed: { completionHandler(nil) }) {
-            completionHandler($0 == .alertFirstButtonReturn ? field.stringValue : nil)
+        let title = dialogTitle(frame), text = String(prompt.prefix(2000))
+        runDialog(dismissed: { completionHandler(nil) }) { presenter, offer, suppress in
+            presenter.prompt(title: title, message: text, defaultText: defaultText, in: webView, offerSuppress: offer) { value, s in
+                suppress(s); completionHandler(value)
+            }
         }
     }
 
+    #if os(macOS)
     /// `<input type="file">`. Without this, upload buttons do nothing. The page
     /// only ever receives the files the user picks here.
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
@@ -703,6 +675,7 @@ extension Tab: WKUIDelegate {
         panel.canChooseFiles = true
         panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
     }
+    #endif
 
     /// `window.close()` from script closes the tab it opened.
     func webViewDidClose(_ webView: WKWebView) { owner?.close(self) }

@@ -1,5 +1,9 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// The IcyGlobe look: frosted glass over glacier blues.
 ///
@@ -41,8 +45,12 @@ enum Theme {
     /// white text, so fields on glass are tinted with this deep glacier navy.
     /// (Setting the field editor's selectedTextAttributes has no effect: SwiftUI
     /// fields draw the highlight from their tint.)
+    #if os(macOS)
     static let selectionBackground = NSColor(srgbRed: 0.04, green: 0.19, blue: 0.38, alpha: 1)
     static let selection = Color(nsColor: selectionBackground)
+    #else
+    static let selection = Color(red: 0.04, green: 0.19, blue: 0.38)
+    #endif
 
     // MARK: Metrics
 
@@ -51,11 +59,18 @@ enum Theme {
     static let cornerRadius: CGFloat = 10
 
     private static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+        #if os(macOS)
         Color(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let c = isDark ? dark : light
             return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
         })
+        #else
+        Color(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+        #endif
     }
 }
 
@@ -68,7 +83,7 @@ extension View {
     /// `tint` colours the glass; `interactive` lets it respond to the pointer.
     @ViewBuilder
     func iceGlass<S: InsettableShape>(_ shape: S, tint: Color? = nil, strength: Double = 1, interactive: Bool = false) -> some View {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, iOS 26.0, *) {
             let base: Glass = tint.map { Glass.regular.tint($0.opacity(0.22 * strength)) } ?? .regular
             self.glassEffect(interactive ? base.interactive() : base, in: shape)
         } else {
@@ -92,7 +107,7 @@ struct IceGlassGroup<Content: View>: View {
     var spacing: CGFloat = 6
     @ViewBuilder var content: Content
     var body: some View {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, iOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) { content }
         } else {
             content
@@ -136,6 +151,7 @@ struct IceBackdrop: View {
     }
 }
 
+#if os(macOS)
 /// Behind-window blur for the chrome, so the tab strip and toolbar are real
 /// glass over whatever is behind the window, tinted cold.
 ///
@@ -158,3 +174,4 @@ struct IceWindowChrome: NSViewRepresentable {
 
     func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
+#endif

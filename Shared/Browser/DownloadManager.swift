@@ -1,6 +1,8 @@
 import Foundation
 import WebKit
+#if os(macOS)
 import AppKit
+#endif
 import Observation
 
 /// Handles every download the web views start.
@@ -70,10 +72,12 @@ final class DownloadManager: NSObject {
         entry.finish(.cancelled)
     }
 
+    #if os(macOS)
     func reveal(_ entry: Item) {
         guard let destination = entry.destination else { return }
         NSWorkspace.shared.activateFileViewerSelecting([destination])
     }
+    #endif
 
     func clearFinished() {
         items.removeAll { $0.state != .running }

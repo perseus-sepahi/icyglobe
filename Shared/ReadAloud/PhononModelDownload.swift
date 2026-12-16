@@ -117,12 +117,17 @@ final class PhononModelDownload {
 
     nonisolated static func unzip(_ archive: URL, into folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #if !os(macOS)
+        // The larger model is a Mac-only download for now (it stays hidden until published).
+        throw DownloadError("This download is only available on the Mac.")
+        #else
         let ditto = Process()
         ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
         ditto.arguments = ["-x", "-k", archive.path, folder.path]
         try ditto.run()
         ditto.waitUntilExit()
         guard ditto.terminationStatus == 0 else { throw DownloadError("The download couldn't be unpacked.") }
+        #endif
     }
 
     /// Every file bundle.json lists is there with its size, and nothing in the

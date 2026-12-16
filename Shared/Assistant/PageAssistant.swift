@@ -1,5 +1,7 @@
 import Foundation
+#if os(macOS)
 import AppKit
+#endif
 import WebKit
 import Observation
 
@@ -152,11 +154,13 @@ final class PageAssistant {
 
     /// Opens a stopped local AI app, then looks again once its server is up.
     func start(_ app: LocalAIDiscovery.StartableApp) {
+        #if os(macOS)
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, _ in }
         waitForServer(seconds: 15)
+        #endif
     }
 
     /// Runs a start script in Terminal, then waits for its model to load.

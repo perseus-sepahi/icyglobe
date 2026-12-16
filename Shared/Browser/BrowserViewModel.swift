@@ -1,5 +1,4 @@
 import Foundation
-import AppKit
 import Observation
 
 /// State for one browser window.

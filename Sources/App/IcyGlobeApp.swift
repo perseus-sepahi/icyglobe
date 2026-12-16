@@ -44,7 +44,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // cookies but nothing that would outlive a "clear on quit".
         NSWindow.allowsAutomaticWindowTabbing = false
         // Lets navigation code tell a real click from a script's synthetic one.
-        MainActor.assumeIsolated { UserInput.install() }
+        MainActor.assumeIsolated {
+            UserInput.install()
+            TabPrompts.presenter = MacTabPrompts()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

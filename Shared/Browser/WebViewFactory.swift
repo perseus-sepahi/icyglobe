@@ -109,7 +109,7 @@ enum WebViewFactory {
     static func apply(_ policy: ResolvedSitePolicy, to preferences: WKWebpagePreferences) {
         preferences.allowsContentJavaScript = policy.javaScript
 
-        if #available(macOS 26.4, *) {
+        if #available(macOS 26.4, iOS 26.4, *) {
             switch policy.javaScriptHardening {
             case .standard: preferences.securityRestrictionMode = .none
             case .hardened: preferences.securityRestrictionMode = .maximizeCompatibility
@@ -120,26 +120,35 @@ enum WebViewFactory {
             preferences.isLockdownModeEnabled = policy.javaScriptHardening == .lockdown
         }
 
-        if #available(macOS 15.2, *) {
+        if #available(macOS 15.2, iOS 18.2, *) {
             // Try HTTPS, and if the site cannot do it, fail instead of silently
             // downgrading. The failure surfaces as our interstitial.
             preferences.preferredHTTPSNavigationPolicy = policy.httpsOnly ? .errorOnFailure : .keepAsRequested
         }
 
-        if #available(macOS 27.0, *) {
+        if #available(macOS 27.0, iOS 27.0, *) {
             preferences.globalPrivacyControlEnabled = policy.globalPrivacyControl
         }
     }
 
     static func makeWebView(configuration: WKWebViewConfiguration) -> WKWebView {
+        #if !os(macOS)
+        // WebKit's own iPhone or iPad UA (an iPad presents as a Mac, as Safari on
+        // iPad does), completed with Safari's suffix so it matches Safari exactly.
+        // Set before the web view exists: it copies its configuration. Pinch-to-zoom
+        // is built in.
+        configuration.applicationNameForUserAgent = mobileSafariSuffix
+        #endif
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.allowsBackForwardNavigationGestures = true
-        webView.allowsMagnification = true
         // A stable, extremely common UA. A bespoke one would be a fingerprint in
         // itself, which is exactly what the rest of this app is trying to avoid.
+        #if os(macOS)
+        webView.allowsMagnification = true
         webView.customUserAgent = standardUserAgent
+        #endif
         #if DEBUG
-        if #available(macOS 13.3, *) { webView.isInspectable = true }
+        if #available(macOS 13.3, iOS 16.4, *) { webView.isInspectable = true }
         #endif
         return webView
     }
@@ -149,6 +158,9 @@ enum WebViewFactory {
     static let standardUserAgent =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
         + "(KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+
+    /// What Safari on iPhone and iPad adds after WebKit's own user agent.
+    static let mobileSafariSuffix = "Version/18.0 Mobile/15E148 Safari/604.1"
 }
 
 /// Breaks the retain cycle between `WKUserContentController` and its handler.

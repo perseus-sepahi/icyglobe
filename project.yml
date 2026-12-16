@@ -136,6 +136,83 @@ targets:
         # The app is sandboxed: Sparkle's installer runs as its own service.
         SUEnableInstallerLauncherService: true
 
+  # iPhone and iPad edition (scripts/release.sh ios-upload). The same app on the
+  # same App Store record: same name, same bundle ID, so it is one purchase.
+  IcyGlobeiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Shared
+      - path: "iOS version/Sources"
+      - path: "iOS version/Resources"
+        excludes: ["Info.plist"]
+      - path: Resources/JS
+        buildPhase: resources
+      - path: Resources/PublicSuffix
+        buildPhase: resources
+      - path: Resources/Seed
+        buildPhase: resources
+    postBuildScripts:
+      - name: Copy Phonon model
+        basedOnDependencyAnalysis: false
+        script: |
+          src="$SRCROOT/ThirdParty/Phonon/PhononModel"
+          dst="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/PhononModel"
+          if [ -d "$src" ]; then
+            rsync -a --delete "$src/" "$dst/"
+          else
+            rm -rf "$dst"
+            echo "warning: Phonon is not fetched (scripts/fetch-phonon.sh); Read Page Aloud will use Apple's voices."
+          fi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.icyweasel.browser
+        PRODUCT_NAME: IcyGlobe
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Phonon's C library: the device slice or the Apple-silicon simulator slice.
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/ThirdParty/Phonon/lib-ios
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(SRCROOT)/ThirdParty/Phonon/lib-iossim
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    info:
+      path: "iOS version/Resources/Info.plist"
+      properties:
+        CFBundleName: IcyGlobe
+        CFBundleDisplayName: IcyGlobe
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHumanReadableCopyright: "© 2026 Mohammadreza Sepahi"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Downloads land in the app's Documents folder, which the Files app shows.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Asked only when you show a saved password, or when a site you are on
+        # asks for the camera or microphone (WebKit then asks you as well).
+        NSFaceIDUsageDescription: IcyGlobe uses Face ID to show your saved passwords.
+        NSCameraUsageDescription: A website you are visiting wants to use the camera. IcyGlobe asks you every time.
+        NSMicrophoneUsageDescription: A website you are visiting wants to use the microphone. IcyGlobe asks you every time.
+        # A browser must load any site the user asks for, but only inside web
+        # content. The app's own requests (filter lists, cloud AI) stay under
+        # full App Transport Security.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        ITSAppUsesNonExemptEncryption: false
+
   IcyGlobeTests:
     type: bundle.unit-test
     platform: macOS
@@ -162,6 +239,14 @@ schemes:
       config: Debug
       targets:
         - IcyGlobeTests
+  IcyGlobeiOS:
+    build:
+      targets:
+        IcyGlobeiOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
   IcyGlobeDirect:
     build:
       targets:

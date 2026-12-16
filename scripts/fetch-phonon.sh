@@ -9,8 +9,8 @@
 # MIT or Apache-2.0, Phonon 31m and its voices Apache-2.0. Only Phonon 31m may
 # ship: the 40m models are CC BY-NC.
 #
-# Without these files the app still builds and Read Page Aloud uses Apple's
-# voices. Phonon's core is arm64 only and its models need macOS 15, so Intel
+# Without these files the apps still build and Read Page Aloud uses Apple's
+# voices. The Mac and iPhone/iPad apps share the model; each links its own slice. Phonon's core is arm64 only and its models need macOS 15, so Intel
 # Macs and macOS 14 use Apple's voices too.
 set -euo pipefail
 cd "${0:A:h}/.."
@@ -27,7 +27,7 @@ CATALOG=https://huggingface.co/gradium/phonon-voices/resolve/da6c9ec0d47be8df5c8
 CATALOG_SHA=874f34998ce581b94f2b8912aa015639f52b5fd62eba3ba11e1b64dcaed7d802
 
 DEST=ThirdParty/Phonon
-STAMP=$DEST/.fetched-$VERSION-2
+STAMP=$DEST/.fetched-$VERSION-3
 if [[ -f $STAMP ]]; then
   echo "Phonon $VERSION is already in $DEST"
   exit 0
@@ -57,6 +57,14 @@ mkdir -p "$DEST/lib" "$DEST/include/PhononCore"
 SLICE=$(find "$WORK/core" -type d -name macos-arm64 | head -1)
 cp "$SLICE/libptts_ffi.a" "$DEST/lib/"
 cp "$SLICE/Headers/ptts.h" "$DEST/include/PhononCore/"
+# The iPhone/iPad app links the iOS slices: lib-ios for devices, lib-iossim for
+# the simulator on Apple silicon.
+for pair in ios-arm64:lib-ios ios-arm64-simulator:lib-iossim; do
+  IOS_SLICE=$(find "$WORK/core" -type d -name "${pair%%:*}" | head -1)
+  [[ -n $IOS_SLICE ]] || { echo "!! No ${pair%%:*} slice in $CORE_ZIP." >&2; exit 1; }
+  mkdir -p "$DEST/${pair##*:}"
+  cp "$IOS_SLICE/libptts_ffi.a" "$DEST/${pair##*:}/"
+done
 # Gradium's module map plus link directives, so importing the module links the
 # library and the frameworks it needs (only the arm64 slice ever imports it).
 cat > "$DEST/include/PhononCore/module.modulemap" <<'EOF'
