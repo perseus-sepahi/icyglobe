@@ -251,7 +251,13 @@ final class PhononEngine: @unchecked Sendable {
         }
         do {
             guard let source = model.location, let support = Self.supportDirectory
-            else { throw EngineError("\(model.title) is not on this Mac.") }
+            else {
+                #if os(macOS)
+                throw EngineError("\(model.title) is not on this Mac.")
+                #else
+                throw EngineError("\(model.title) is not on this device.")
+                #endif
+            }
             let folder = model == .english31m ? try Self.installedModel(from: source, into: support) : source
             // The library finds Core ML's classes by name at run time, and the
             // linker drops a framework nothing calls. Making one object keeps

@@ -25,7 +25,11 @@ struct AssistantPanel: View {
             Divider().opacity(0.4)
             composer(assistant)
         }
+        #if os(macOS)
         .frame(width: 360)
+        #else
+        .frame(maxWidth: .infinity)   // a sheet on iPhone and iPad
+        #endif
         .background(IceBackdrop().opacity(0.9))
         .overlay(alignment: .leading) {
             LinearGradient(colors: [Theme.rim.opacity(0.6), Theme.ice.opacity(0.3)], startPoint: .top, endPoint: .bottom)

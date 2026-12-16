@@ -32,7 +32,7 @@ final class ProductionPathTests: XCTestCase {
         let delegate = PolicyDelegate(hardening)
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 400, height: 300), configuration: config)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 400, height: 300), configuration: config)
         webView.navigationDelegate = delegate
         await withCheckedContinuation { c in
             delegate.continuation = c
@@ -48,7 +48,7 @@ final class ProductionPathTests: XCTestCase {
     }
 
     func testPerNavigationHardeningActuallyDisablesTheJIT() async throws {
-        guard #available(macOS 26.4, *) else { throw XCTSkip("needs securityRestrictionMode") }
+        guard #available(macOS 26.4, iOS 26.4, *) else { throw XCTSkip("needs securityRestrictionMode") }
         let fast = try await computeTime(.standard)
         let hardened = try await computeTime(.hardened)
         print(String(format: "\n=== PER-NAVIGATION JIT SWITCH ===\n  standard: %.0f ms, hardened: %.0f ms (%.0fx)\n",

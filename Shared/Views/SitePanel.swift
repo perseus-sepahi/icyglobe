@@ -66,7 +66,12 @@ struct SitePanel: View {
             engineStatus
         }
         .padding(16)
+        #if os(macOS)
         .frame(width: 300)
+        #else
+        .frame(maxWidth: 520)
+        .padding(.horizontal, 8)
+        #endif
     }
 
     private func header(site: String?, tab: Tab?) -> some View {

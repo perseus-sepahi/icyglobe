@@ -57,6 +57,10 @@ enum WebViewFactory {
         // apps and timers that users expect to keep running.
         config.preferences.inactiveSchedulingPolicy = .throttle
         config.suppressesIncrementalRendering = false
+        #if os(iOS)
+        // Like Safari: videos play in the page, not forced into full screen.
+        config.allowsInlineMediaPlayback = true
+        #endif
         config.allowsAirPlayForMediaPlayback = false
 
         let controller = WKUserContentController()
@@ -141,6 +145,9 @@ enum WebViewFactory {
         #endif
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.allowsBackForwardNavigationGestures = true
+        #if os(iOS)
+        webView.isFindInteractionEnabled = true   // Find on Page uses the system find bar
+        #endif
         // A stable, extremely common UA. A bespoke one would be a fingerprint in
         // itself, which is exactly what the rest of this app is trying to avoid.
         #if os(macOS)

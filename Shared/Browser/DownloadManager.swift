@@ -109,7 +109,12 @@ extension DownloadManager: WKDownloadDelegate {
         suggestedFilename: String,
         completionHandler: @escaping (URL?) -> Void
     ) {
+        #if os(macOS)
         let directory = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+        #else
+        // The app's Documents folder: the Files app shows it as "IcyGlobe".
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #endif
         let destination = Self.uniqueDestination(for: suggestedFilename, in: directory)
         if let entry = item(for: download) {
             entry.filename = destination.lastPathComponent

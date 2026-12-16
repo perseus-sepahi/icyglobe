@@ -25,9 +25,8 @@ struct NewTabPage: View {
                 Text("IcyGlobe")
                     .font(.system(size: 32, weight: .semibold, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [Theme.frostText, Theme.iceDeep], startPoint: .top, endPoint: .bottom))
-                Text(model.isPrivateWindow
-                     ? "Private window — nothing from this session is written to disk"
-                     : "Fast, quiet, and not for sale")
+                Text(model.isPrivateWindow ? privateLine : "Fast, quiet, and not for sale")
+                    .multilineTextAlignment(.center)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
@@ -53,6 +52,9 @@ struct NewTabPage: View {
                     systemImage: "moon.zzz.fill"
                 )
             }
+            // Cards share the tallest card's height, however the labels wrap.
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 12)
             }
 
             if !model.library.bookmarks.isEmpty {
@@ -82,6 +84,14 @@ struct NewTabPage: View {
         .background(IceBackdrop(privateTint: model.isPrivateWindow))
     }
 
+    private var privateLine: String {
+        #if os(macOS)
+        "Private window — nothing from this session is written to disk"
+        #else
+        "Private browsing — nothing from these tabs is written to this device"
+        #endif
+    }
+
     private func rulesValue(_ state: BlockingEngine.State) -> String {
         if case .ready(let rules, _) = state { return rules.formatted() }
         if case .loading = state { return "…" }
@@ -95,6 +105,7 @@ struct NewTabPage: View {
                 .foregroundStyle(Theme.iceGradient)
             Text(value)
                 .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(Theme.frostText)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -103,7 +114,7 @@ struct NewTabPage: View {
                 Text(footnote).font(.system(size: 10)).foregroundStyle(.tertiary)
             }
         }
-        .frame(minWidth: 96, maxWidth: 150, alignment: .leading)
+        .frame(minWidth: 80, maxWidth: 150, maxHeight: .infinity, alignment: .topLeading)
         .padding(16)
         .iceGlass(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: Theme.ice, strength: 0.6)
     }

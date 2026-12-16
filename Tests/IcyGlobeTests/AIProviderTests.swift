@@ -1,5 +1,7 @@
 import XCTest
+#if os(macOS)
 import AppKit
+#endif
 @testable import IcyGlobe
 
 @MainActor
@@ -70,9 +72,13 @@ final class AIProviderTests: XCTestCase {
     }
 
     func testInstalledButStoppedOllamaIsOfferedToStart() throws {
+        #if !os(macOS)
+        throw XCTSkip("Local model servers are a Mac feature")
+        #else
         try XCTSkipIf(NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.electron.ollama") == nil, "Ollama isn't installed")
         XCTAssertEqual(LocalAIDiscovery.stoppedApps(running: []).map(\.name), ["Ollama"], "installed and not answering: offer to start it")
         XCTAssertTrue(LocalAIDiscovery.stoppedApps(running: [11434]).isEmpty, "already running: nothing to start")
+        #endif
     }
 
     func testBonsaiNamesLaunchersAndOllamaCloudModels() {

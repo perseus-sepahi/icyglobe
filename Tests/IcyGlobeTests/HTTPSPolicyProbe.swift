@@ -4,7 +4,7 @@ import WebKit
 /// Records what WebKit's native HTTPS-only policy actually does, so the tab's
 /// failure attribution is written against observed errors, not guesses.
 /// Network-dependent: `TEST_RUNNER_IW_NETWORK_TESTS=1`.
-@available(macOS 15.2, *)
+@available(macOS 15.2, iOS 18.2, *)
 @MainActor
 final class HTTPSPolicyProbe: XCTestCase {
 

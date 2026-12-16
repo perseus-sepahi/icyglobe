@@ -38,11 +38,11 @@ final class FingerprintDefenseTests: XCTestCase {
         } else {
             config = WKWebViewConfiguration()
             config.websiteDataStore = .nonPersistent()
-            if #available(macOS 26.4, *), hardening == .hardened {
+            if #available(macOS 26.4, iOS 26.4, *), hardening == .hardened {
                 config.defaultWebpagePreferences.securityRestrictionMode = .maximizeCompatibility
             }
         }
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
         let waiter = NavigationWaiter()
         webView.navigationDelegate = waiter
         webView.loadHTMLString("<html><head></head><body></body></html>", baseURL: URL(string: origin)!)

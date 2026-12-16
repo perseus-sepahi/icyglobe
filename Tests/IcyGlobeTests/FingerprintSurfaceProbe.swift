@@ -69,7 +69,7 @@ final class FingerprintSurfaceProbe: XCTestCase {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         userScripts.forEach(config.userContentController.addUserScript)
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
         let waiter = NavigationWaiter()
         webView.navigationDelegate = waiter
         webView.loadHTMLString("<html><head></head><body></body></html>", baseURL: URL(string: "https://probe.test/")!)

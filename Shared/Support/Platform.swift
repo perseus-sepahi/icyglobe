@@ -40,3 +40,23 @@ enum TabPrompts {
     /// Set once at launch by the app; tabs without it resolve every dialog as dismissed.
     static var presenter: TabPromptPresenter?
 }
+
+/// The device's own name for user-facing text: "on this Mac", "on this iPhone".
+@MainActor
+enum Device {
+    static var name: String {
+        #if os(macOS)
+        "Mac"
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+        #endif
+    }
+
+    static var systemName: String {
+        #if os(macOS)
+        "macOS"
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"
+        #endif
+    }
+}

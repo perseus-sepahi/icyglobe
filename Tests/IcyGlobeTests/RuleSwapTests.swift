@@ -52,7 +52,7 @@ final class RuleSwapTests: XCTestCase {
         let model = BrowserViewModel(settings: settings, policyStore: store, blocking: engine, downloads: DownloadManager())
         let tab = model.tabs[0]
         let webView = tab.wake()
-        webView.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        webView.frame = CGRect(x: 0, y: 0, width: 400, height: 300)
 
         func adDisplay(on site: String) async throws -> String {
             // The tab stays the navigation delegate, so its decidePolicyFor

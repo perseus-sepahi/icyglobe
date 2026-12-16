@@ -56,7 +56,7 @@ struct ProtectionSettings: View {
 
             Section("Signals") {
                 Toggle("Send Global Privacy Control", isOn: $settings.globalPrivacyControl)
-                Text("Tells sites not to sell or share your data. Legally binding in some jurisdictions, including California. Requires macOS 27.")
+                Text("Tells sites not to sell or share your data. Legally binding in some jurisdictions, including California. Requires \(Device.systemName) 27.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -184,9 +184,19 @@ struct GeneralSettings: View {
             } footer: {
                 Text("A sleeping tab releases its web content process — typically 60–150 MB — and restores its history and scroll position when you return.")
             }
+            #if os(macOS)
             Section("Windows") {
                 Toggle("Open every window as private", isOn: $settings.ephemeralByDefault)
             }
+            #else
+            Section {
+                Toggle("Always browse privately", isOn: $settings.ephemeralByDefault)
+            } header: {
+                Text("Privacy")
+            } footer: {
+                Text("New windows start in private browsing. Takes effect the next time IcyGlobe opens.")
+            }
+            #endif
             #if DIRECT_DISTRIBUTION
             UpdateSettingsSection(updates: services.updates)
             #endif
@@ -255,9 +265,18 @@ struct ReadAloudSettings: View {
     }
 
     private var footer: String {
+        #if os(macOS)
         let how = "Read a page with the speaker in the toolbar or ⌥⌘R. It is read in the page's language, on this Mac; nothing is sent anywhere."
+        #else
+        let how = "Read a page with the speaker in the address bar; touch and hold it to stop. It is read in the page's language, on this \(Device.name); nothing is sent anywhere."
+        #endif
         guard PhononEngine.canRun else {
-            return "Pages are read with Apple's voices; add more in System Settings › Accessibility › Spoken Content. " + how
+            #if os(macOS)
+            let settingsApp = "System Settings"
+            #else
+            let settingsApp = "Settings"
+            #endif
+            return "Pages are read with Apple's voices; add more in \(settingsApp) › Accessibility › Spoken Content. " + how
         }
         return "Phonon is Gradium's open voice model. Languages the chosen model doesn't speak are read by Apple's voice. " + how
     }
@@ -360,7 +379,11 @@ struct PrivacyDataSettings: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } footer: {
+                #if os(macOS)
                 Text("Private windows never write site data to disk, so there is nothing to clear for them.")
+                #else
+                Text("Private browsing never writes site data to this \(Device.name), so there is nothing to clear for it.")
+                #endif
             }
 
             Section("Per-site exceptions") {

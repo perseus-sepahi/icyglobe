@@ -227,6 +227,38 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/IcyGlobe.app/Contents/MacOS/IcyGlobe"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
+  # The platform-neutral tests, run on the iOS simulator: the same blocking,
+  # security, fingerprinting and AI-provider code the iPhone and iPad app ships.
+  IcyGlobeiOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Tests/IcyGlobeTests/FilterParserTests.swift
+      - path: Tests/IcyGlobeTests/CompilerTests.swift
+      - path: Tests/IcyGlobeTests/RealFilterListTests.swift
+      - path: Tests/IcyGlobeTests/RegexDialectProbe.swift
+      - path: Tests/IcyGlobeTests/HTTPSPolicyProbe.swift
+      - path: Tests/IcyGlobeTests/DownloadDiagnostics.swift
+      - path: Tests/IcyGlobeTests/CosmeticMergeProbe.swift
+      - path: Tests/IcyGlobeTests/DocumentScopedCosmeticProbe.swift
+      - path: Tests/IcyGlobeTests/RuleSwapTests.swift
+      - path: Tests/IcyGlobeTests/TriggerDialectProbe.swift
+      - path: Tests/IcyGlobeTests/ProductionPathTests.swift
+      - path: Tests/IcyGlobeTests/FingerprintSurfaceProbe.swift
+      - path: Tests/IcyGlobeTests/WebKitIntegrationTests.swift
+      - path: Tests/IcyGlobeTests/FingerprintDefenseTests.swift
+      - path: Tests/IcyGlobeTests/AIProviderTests.swift
+      - path: Tests/IcyGlobeTests/ZZZRuleListCleanup.swift
+    dependencies:
+      - target: IcyGlobeiOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.icyweasel.browser.tests-ios
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/IcyGlobe.app/IcyGlobe"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
 schemes:
   IcyGlobe:
     build:
@@ -243,8 +275,13 @@ schemes:
     build:
       targets:
         IcyGlobeiOS: all
+        IcyGlobeiOSTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - IcyGlobeiOSTests
     archive:
       config: Release
   IcyGlobeDirect:

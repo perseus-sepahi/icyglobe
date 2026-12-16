@@ -19,7 +19,7 @@ final class CosmeticMergeProbe: XCTestCase {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.add(list)
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 400, height: 300), configuration: config)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 400, height: 300), configuration: config)
         let waiter = NavigationWaiter()
         webView.navigationDelegate = waiter
         webView.loadHTMLString(#"<html><body><div class="a" id="a">a</div><div class="b" id="b">b</div><div class="c" id="c">c</div></body></html>"#,
