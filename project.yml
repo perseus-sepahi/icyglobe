@@ -38,6 +38,8 @@ targetTemplates:
     platform: macOS
     sources:
       - path: Sources
+      # Platform-neutral code, compiled into the Mac and the iOS app alike.
+      - path: Shared
       - path: Resources
         excludes: ["FilterLists/**"]
     # Phonon's voice model for Read Page Aloud, from scripts/fetch-phonon.sh.
