@@ -52,6 +52,7 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - Minimum iOS 18.0. Hardened JavaScript (no JIT) needs iOS 26.4; engine-level HTTPS-only 18.2.
 - Build 8 uploaded to App Store Connect 2026-12-16 (`scripts/release.sh ios-upload`).
 - Listing text and screenshots: `iOS version/AppStore/Listing.md`, `iOS version/AppStore/Screenshots/`.
-- Still to do: App Store Connect › Add Platform › iOS on the IcyGlobe record, fill the version page
-  from Listing.md, upload the screenshots, select build 8, submit. Then the websites say
-  "Mac, iPhone and iPad" once Apple approves it.
+- App Store Connect, 2026-12-16: iOS platform added to the IcyGlobe record (universal purchase),
+  version 1.1.0 filled from Listing.md, 4 iPhone screenshots (the default slot is 6.3-inch, 1206×2622:
+  `Screenshots/iphone-6.3/`) and 4 iPad 13-inch screenshots, build 8 attached, submitted for review.
+- Next: once Apple approves it, the websites say "Mac, iPhone and iPad" with the App Store link.
