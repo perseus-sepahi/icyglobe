@@ -31,6 +31,8 @@ final class BrowserSettings {
             Keys.javaScriptHardening: JavaScriptHardening.hardened.rawValue,
             Keys.globalPrivacyControl: true,
             Keys.restoreSession: true,
+            Keys.pictureInPictureOnLeave: true,
+            Keys.backgroundAudio: true,
             Keys.readAloudEngine: ReadAloudEngine.phonon31m.rawValue,
             Keys.readAloudRate: 1.0,
             Keys.enabledFilterLists: FilterListCatalog.all.filter(\.defaultEnabled).map(\.id)
@@ -56,6 +58,8 @@ final class BrowserSettings {
         static let javaScriptHardening = "javaScriptHardening"
         static let globalPrivacyControl = "globalPrivacyControl"
         static let restoreSession = "restoreSession"
+        static let pictureInPictureOnLeave = "pictureInPictureOnLeave"
+        static let backgroundAudio = "backgroundAudio"
         static let customSearchTemplate = "customSearchTemplate"
         static let assistantModel = "assistantModel"
         static let customLocalAIEndpoints = "customLocalAIEndpoints"
@@ -119,6 +123,16 @@ final class BrowserSettings {
     var restoreSession: Bool {
         get { access(keyPath: \.restoreSession); return defaults.bool(forKey: Keys.restoreSession) }
         set { withMutation(keyPath: \.restoreSession) { defaults.set(newValue, forKey: Keys.restoreSession) } }
+    }
+    /// iPhone and iPad: a playing video moves to Picture in Picture when you leave the app.
+    var pictureInPictureOnLeave: Bool {
+        get { access(keyPath: \.pictureInPictureOnLeave); return defaults.bool(forKey: Keys.pictureInPictureOnLeave) }
+        set { withMutation(keyPath: \.pictureInPictureOnLeave) { defaults.set(newValue, forKey: Keys.pictureInPictureOnLeave) } }
+    }
+    /// iPhone and iPad: a playing video's sound goes on when the screen locks.
+    var backgroundAudio: Bool {
+        get { access(keyPath: \.backgroundAudio); return defaults.bool(forKey: Keys.backgroundAudio) }
+        set { withMutation(keyPath: \.backgroundAudio) { defaults.set(newValue, forKey: Keys.backgroundAudio) } }
     }
     var customSearchTemplate: String {
         get { access(keyPath: \.customSearchTemplate); return defaults.string(forKey: Keys.customSearchTemplate) ?? "" }
@@ -276,6 +290,15 @@ enum SearchEngine: String, CaseIterable, Identifiable, Sendable {
         case .yahoo:      return "Yahoo"
         case .google:     return "Google"
         case .custom:     return "Custom…"
+        }
+    }
+
+    /// The name without notes, for a settings row's value.
+    var shortTitle: String {
+        switch self {
+        case .kagi:   return "Kagi"
+        case .custom: return "Custom"
+        default:      return title
         }
     }
 

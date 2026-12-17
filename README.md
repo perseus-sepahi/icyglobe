@@ -412,6 +412,22 @@ security reaches both apps in one commit.
   check that stops a page's synthetic clicks from opening tabs watches touches on iOS.
 - On iOS the web view uses Safari's own user agent for the device, Find on Page uses
   the system find bar, and downloads go to IcyGlobe's folder in the Files app.
+- **Search engine:** its own row at the top of Settings, a list with checkmarks as in
+  Safari's settings (on the Mac it stays in Settings, General).
+- **Video when you leave (1.2):** WebKit pauses page video when its app leaves the
+  screen, and gives apps no Picture in Picture of their own. `Shared/Browser/BackgroundMedia.swift`
+  and `Resources/JS/background-media.js` (isolated world, every frame) fill the gap,
+  with the `audio` background mode and the `.playback` audio session:
+  - full screen video: iOS floats it by itself when the app leaves;
+  - video in the page: the app asks WebKit for Picture in Picture as it starts to
+    leave. iOS refuses the very first request for a video while the app is half way
+    out, but WebKit then keeps that video's player set up, so from the next time the
+    system floats it as the app reaches the background;
+  - any video WebKit paused on the way out (the first time, or when the screen
+    locks) is started again once the app is really in the background (not just
+    under Control Center), so its sound goes on, with lock-screen controls.
+  Both are switches in Settings, General, Video. The iPhone Simulator has no Picture
+  in Picture at all (Safari's neither); test it on the iPad Simulator or a device.
 
 ```bash
 xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobeiOS \

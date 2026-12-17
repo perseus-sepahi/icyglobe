@@ -81,7 +81,16 @@ a:hover { text-decoration-thickness: 2px; }
 .button:hover { background: var(--deep-ice); color: var(--snow); text-decoration: none; }
 @media (prefers-color-scheme: dark) { .button:hover { color: #0b1f33; } }
 .button svg { width: 18px; height: 18px; }
+.button--outline { background: transparent; color: var(--glacier); box-shadow: inset 0 0 0 2px var(--glacier); }
+.button--outline:hover { background: var(--glacier); color: var(--frost); }
+@media (prefers-color-scheme: dark) { .button--outline { color: var(--ice); box-shadow: inset 0 0 0 2px var(--ice); } }
 .quiet { color: var(--muted); font-size: 0.95rem; }
+
+/* iPhone and iPad: text beside two phone screenshots. */
+.phone-band { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
+.phones { display: flex; gap: 18px; }
+.phones img { width: min(200px, 36vw); height: auto; border-radius: 28px; box-shadow: 0 18px 40px rgba(11, 31, 51, 0.18); }
+@media (max-width: 760px) { .phone-band { grid-template-columns: 1fr; } .phones { justify-content: center; } }
 
 /* The screenshot sits on a pane of frosted ice that runs off the right edge. */
 .showcase { position: relative; margin-top: 64px; padding: 0 0 80px; }

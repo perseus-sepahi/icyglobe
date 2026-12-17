@@ -1,4 +1,4 @@
-# App Store listing — IcyGlobe for iPhone and iPad 1.1.0
+# App Store listing — IcyGlobe for iPhone and iPad 1.2.0
 
 Same app record as the Mac app (Apple ID 6824114825, bundle ID `com.icyweasel.browser`):
 the iOS platform was added to it, so one purchase covers Mac, iPhone and iPad. Name,
@@ -6,8 +6,9 @@ subtitle, category, age rating and privacy answers are shared with the Mac.
 
 | Field | Value |
 |---|---|
-| Version | 1.1.0 (build 8) |
+| Version | 1.2.0 (build 9); 1.1.0 (build 8) released 2026-12-17 |
 | Support URL | https://perseus-sepahi.github.io/icy-weasel/support.html (forwards to /icyglobe/) |
+| App Store | https://apps.apple.com/app/icyglobe/id6824114825 |
 | Marketing URL | https://perseus-sepahi.github.io/icy-weasel/ (forwards to /icyglobe/) |
 | Copyright | 2026 Mohammadreza Sepahi |
 | Screenshots | `Screenshots/iphone-*.png` (6.9", 1320×2868), `Screenshots/ipad-*.png` (13", 2064×2752) |
@@ -39,7 +40,8 @@ EVERYTHING ELSE
 • An optional page assistant that answers questions about the page, using a cloud model with your own API key; it asks before a page is sent
 • Tab overview, session restore and tab sleeping
 • On iPad: a tab strip, several windows and keyboard shortcuts
-• Eleven search engines to choose from, or your own
+• Eleven search engines to choose from, or your own, from the first row of Settings
+• Videos keep playing in Picture in Picture when you leave the app, and as sound when you lock the screen
 • Per-site controls for every protection
 • History and bookmarks with suggestions that never leave your device
 
@@ -48,11 +50,22 @@ No account, no analytics, no crash reporting, no advertising. History, bookmarks
 
 Also on the Mac: the same browser, included with this one.
 
+## What's New in 1.2.0
+
+• Choose your search engine from a new row at the top of Settings: DuckDuckGo, Startpage, Brave, Kagi, Ecosia and more, or your own.
+• Videos keep playing in a small Picture in Picture window when you go to the Home Screen or another app.
+• A video's sound keeps playing when you lock your iPhone or iPad.
+You can turn either off in Settings, General, Video.
+
 ## Keywords (100)
 
 ad blocker,privacy,browser,tracker,adblock,secure,web,private,popup,fingerprint,https,anti tracking
 
-## Notes for App Review
+## Notes for App Review (1.2.0)
+
+1.2.0 adds a Search Engine row at the top of Settings (… menu > Settings), and keeps web video playing when you leave the app. To try it: play any video on a web page, then go to the Home Screen; a video in full screen floats in Picture in Picture, and a video in the page keeps its sound (from the second time you leave, it floats too). Lock the device while a video plays and its sound continues, with the usual lock-screen controls. Both are switches in Settings > General > Video. The audio background mode (UIBackgroundModes: audio) is used only for this: web audio and video the user started, and Read Page Aloud.
+
+## Notes for App Review (1.1.0)
 
 IcyGlobe 1.1.0 adds the iPhone and iPad version of the IcyGlobe browser (the Mac version is on the same record). It is a WebKit browser; no sign-in is needed. To see blocking, open any news site: the shield at the left of the address bar shows the estimated number of blocked items, and tapping it opens per-site switches. The More menu (…) has Private Browsing, Bookmarks, History, Downloads, Find on Page, Ask About This Page and Settings. Read Page Aloud is the speaker in the address bar.
 

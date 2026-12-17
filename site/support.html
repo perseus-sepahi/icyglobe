@@ -25,10 +25,10 @@
   <main class="doc">
     <div class="wrap measure">
       <h1>Support</h1>
-      <p class="updated">IcyGlobe 1.0</p>
+      <p class="updated">IcyGlobe 1.1 for Mac, 1.2 for iPhone and iPad</p>
 
       <h2>A site doesn't work properly</h2>
-      <p>Click the shield in the toolbar (or press Option-Command-P). From there you can, for that site only:</p>
+      <p>Click the shield in the toolbar (or press Option-Command-P); on iPhone and iPad, tap the shield at the left of the address bar. From there you can, for that site only:</p>
       <ul>
         <li>turn off ad blocking, if a page is missing content or a button does nothing;</li>
         <li>switch JavaScript to Full speed, if a web app feels slow;</li>
@@ -40,21 +40,30 @@
       <p>YouTube changes how it delivers ads every few weeks. Please report it so the fix can ship quickly.</p>
 
       <h2>Installing</h2>
-      <p>Open the downloaded disk image and drag IcyGlobe into Applications. To remove it, drag it to the Bin; your history and settings are in Library/Containers/com.icyweasel.browser in your home folder.</p>
+      <p>IcyGlobe is free on the <a href="https://apps.apple.com/app/icyglobe/id6824114825">App Store</a> for Mac, iPhone and iPad. It needs macOS 14, iOS 18 or iPadOS 18 or later.</p>
+      <p>On a Mac you can instead open the disk image from this website and drag IcyGlobe into Applications. To remove it, drag it to the Bin; your history and settings are in Library/Containers/com.icyweasel.browser in your home folder.</p>
       <h2>Updates</h2>
       <p>The copy from this website updates itself. About once a day it checks the list of releases on GitHub and sends nothing else. A new version downloads in the background and replaces the old one when you quit IcyGlobe. To check right away, choose IcyGlobe › Check for Updates…; to turn it off, open Settings, General, Updates. The App Store copy is updated by the App Store.</p>
       <p>IcyGlobe was called Icy Weasel before version 1.1. If you still have Icy Weasel 1.0 from this website, download IcyGlobe once, drag it into Applications and move Icy Weasel to the Bin. Your history, settings and saved passwords carry over; from then on, updates are automatic.</p>
 
+      <h2>On iPhone and iPad</h2>
+      <ul>
+        <li><strong>Search engine:</strong> open the ⋯ menu, Settings, Search Engine, and pick one. DuckDuckGo is the default; the list says which engines keep your searches.</li>
+        <li><strong>Video when you leave:</strong> a playing video floats in a small Picture in Picture window when you go to the Home Screen or another app, and its sound keeps playing when you lock the screen. Videos in full screen always float; a video in the page plays as sound the first time you leave it and floats after that. Turn either off in Settings, General, Video. This needs IcyGlobe 1.2.</li>
+        <li><strong>Private browsing:</strong> open the ⋯ menu and choose Private Browsing. Private tabs are tinted violet and keep nothing once closed.</li>
+        <li><strong>Downloads</strong> go to IcyGlobe's folder in the Files app.</li>
+      </ul>
+
       <h2>Using the page assistant</h2>
-      <p>Click the sparkle button in the toolbar. The assistant finds AI models running on your Mac by itself: start <a href="https://ollama.com">Ollama</a> (for example after <code>ollama pull qwen3:8b</code>), Bonsai's <code>start_llama_server.sh</code>, LM Studio's server or a similar tool, and its models appear in the menu at the top of the panel. If Ollama is installed but not running, the panel offers to start it. For Bonsai, add its start script once in Settings, AI, and the panel offers to start it too.</p>
-      <p>To use a cloud model instead, open Settings, choose AI, and add a provider with your own API key. The assistant asks before it sends a page to a cloud provider for the first time.</p>
+      <p>Click the sparkle button in the toolbar. On a Mac, the assistant finds AI models running on that Mac by itself: start <a href="https://ollama.com">Ollama</a> (for example after <code>ollama pull qwen3:8b</code>), Bonsai's <code>start_llama_server.sh</code>, LM Studio's server or a similar tool, and its models appear in the menu at the top of the panel. If Ollama is installed but not running, the panel offers to start it. For Bonsai, add its start script once in Settings, AI, and the panel offers to start it too.</p>
+      <p>To use a cloud model instead, and always on iPhone and iPad, open Settings, choose AI, and add a provider with your own API key. The assistant asks before it sends a page to a cloud provider for the first time.</p>
 
       <h2>Saved passwords</h2>
-      <p>After you sign in, IcyGlobe offers to save the password in your Mac's keychain. Next time, click the key in the address bar to fill it; nothing is filled until you click. Manage, show or delete passwords in Settings, Passwords (showing one asks for your Mac's password or Touch ID).</p>
-      <p>Google only syncs passwords inside Chrome. To move them over, export a CSV file from passwords.google.com, or from Safari with File, Export, Passwords, then use Import Passwords in Settings. Delete the CSV afterwards.</p>
+      <p>After you sign in, IcyGlobe offers to save the password in your Mac's keychain. Next time, click the key in the address bar to fill it; nothing is filled until you click. Manage, show or delete passwords in Settings, Passwords (showing one asks for your Mac's password, Touch ID or Face ID). Passwords stay on the device that saved them.</p>
+      <p>Google only syncs passwords inside Chrome. To move them over, export a CSV file from passwords.google.com, or from Safari with File, Export, Passwords, then use Import Passwords in Settings on the Mac. Delete the CSV afterwards.</p>
 
       <h2>Report a problem or ask a question</h2>
-      <p>Open an issue on <a href="https://github.com/perseus-sepahi/icyglobe/issues">GitHub</a>. Include your macOS version, the IcyGlobe version (IcyGlobe menu, About IcyGlobe) and the address of the page if a site is involved.</p>
+      <p>Open an issue on <a href="https://github.com/perseus-sepahi/icyglobe/issues">GitHub</a>. Include your device and system version, the IcyGlobe version (on a Mac, IcyGlobe menu, About IcyGlobe; on iPhone and iPad, the bottom of Settings) and the address of the page if a site is involved.</p>
     </div>
   </main>
 

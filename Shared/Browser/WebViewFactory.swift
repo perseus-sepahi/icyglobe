@@ -58,8 +58,10 @@ enum WebViewFactory {
         config.preferences.inactiveSchedulingPolicy = .throttle
         config.suppressesIncrementalRendering = false
         #if os(iOS)
-        // Like Safari: videos play in the page, not forced into full screen.
+        // Like Safari: videos play in the page, not forced into full screen,
+        // and can float in Picture in Picture.
         config.allowsInlineMediaPlayback = true
+        config.allowsPictureInPictureMediaPlayback = true
         #endif
         config.allowsAirPlayForMediaPlayback = false
 
@@ -69,7 +71,7 @@ enum WebViewFactory {
             // The controller retains its handlers strongly, and the tab owns the
             // web view that owns this controller. A direct add would be a cycle
             // that leaks every closed tab's entire content process.
-            for name in [ScriptInjector.blockedMessageHandler, ScriptInjector.passwordMessageHandler] {
+            for name in ScriptInjector.messageHandlers {
                 controller.add(WeakScriptMessageHandler(messageHandler), contentWorld: ScriptInjector.isolatedWorld, name: name)
             }
         }
@@ -103,6 +105,11 @@ enum WebViewFactory {
         if let passwords = ScriptInjector.passwordManager() {
             controller.addUserScript(passwords)
         }
+        #if os(iOS)
+        if let media = ScriptInjector.backgroundMedia() {
+            controller.addUserScript(media)
+        }
+        #endif
     }
 
     /// Engine-level protections. These live below JavaScript, so unlike the

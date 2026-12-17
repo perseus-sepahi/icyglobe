@@ -140,6 +140,8 @@ struct GeneralSettings: View {
     var body: some View {
         @Bindable var settings = services.settings
         Form {
+            // On iPhone and iPad the search engine has its own row at the top of Settings.
+            #if os(macOS)
             Section {
                 Picker("Default search engine", selection: $settings.searchEngine) {
                     ForEach(SearchEngine.allCases) { engine in
@@ -161,6 +163,7 @@ struct GeneralSettings: View {
             } footer: {
                 Text("Address-bar suggestions come only from your own history and bookmarks. Keystrokes are never sent to a search engine.")
             }
+            #endif
 
             Section("Look") {
                 Picker("Appearance", selection: $settings.appearance) {
@@ -195,6 +198,14 @@ struct GeneralSettings: View {
                 Text("Privacy")
             } footer: {
                 Text("New windows start in private browsing. Takes effect the next time IcyGlobe opens.")
+            }
+            Section {
+                Toggle("Picture in Picture when you leave", isOn: $settings.pictureInPictureOnLeave)
+                Toggle("Keep playing sound when locked", isOn: $settings.backgroundAudio)
+            } header: {
+                Text("Video")
+            } footer: {
+                Text("A playing video floats in a small window when you go to the Home Screen or another app, and its sound goes on when you lock your \(Device.name). Videos in full screen always float. A video in the page keeps playing as sound the first time you leave it, and floats after that.")
             }
             #endif
             #if DIRECT_DISTRIBUTION

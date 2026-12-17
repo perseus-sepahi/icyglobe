@@ -31,6 +31,16 @@ enum ScriptInjector {
 
     static let blockedMessageHandler = "icyWeaselBlocked"
     static let passwordMessageHandler = "icyWeaselPasswords"
+    static let mediaMessageHandler = "icyGlobeMedia"
+
+    /// Every handler a tab registers in the isolated world.
+    static var messageHandlers: [String] {
+        #if os(iOS)
+        [blockedMessageHandler, passwordMessageHandler, mediaMessageHandler]
+        #else
+        [blockedMessageHandler, passwordMessageHandler]
+        #endif
+    }
 
     /// Our own scripts run here, not in the page world. A page can enumerate
     /// `window.webkit.messageHandlers`; a handler named after this browser would
@@ -40,7 +50,7 @@ enum ScriptInjector {
     /// Read once; scripts are rebuilt on every cross-site navigation.
     private static let sources: [String: String] = {
         var loaded: [String: String] = [:]
-        for name in ["fingerprint-defense", "block-counter", "youtube-adblock", "password-manager"] {
+        for name in ["fingerprint-defense", "block-counter", "youtube-adblock", "password-manager", "background-media"] {
             if let url = Bundle.main.url(forResource: name, withExtension: "js"),
                let text = try? String(contentsOf: url, encoding: .utf8) {
                 loaded[name] = text
@@ -80,6 +90,14 @@ enum ScriptInjector {
     static func passwordManager() -> WKUserScript? {
         guard let body = sources["password-manager"] else { return nil }
         return WKUserScript(source: body, injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: isolatedWorld)
+    }
+
+    /// Isolated world, every frame (embedded players live in iframes). Tells the
+    /// app when a video is playing, and lets it move that video to Picture in
+    /// Picture or keep its sound going when the app leaves the screen.
+    static func backgroundMedia() -> WKUserScript? {
+        guard let body = sources["background-media"] else { return nil }
+        return WKUserScript(source: body, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: isolatedWorld)
     }
 
     static func blockCounter() -> WKUserScript? {

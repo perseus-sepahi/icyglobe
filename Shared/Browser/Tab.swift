@@ -196,7 +196,10 @@ final class Tab: NSObject, Identifiable {
         isLoading = false
         observations.forEach { $0.invalidate() }
         observations.removeAll()
-        for name in [ScriptInjector.blockedMessageHandler, ScriptInjector.passwordMessageHandler] {
+        #if os(iOS)
+        BackgroundMedia.shared.forget(self)
+        #endif
+        for name in ScriptInjector.messageHandlers {
             webView.configuration.userContentController.removeScriptMessageHandler(
                 forName: name, contentWorld: ScriptInjector.isolatedWorld)
         }
@@ -702,6 +705,13 @@ extension Tab: WKScriptMessageHandler {
     ) {
         guard message.world == ScriptInjector.isolatedWorld else { return }
         if message.name == ScriptInjector.passwordMessageHandler { handlePasswordMessage(message); return }
+        #if os(iOS)
+        if message.name == ScriptInjector.mediaMessageHandler {
+            guard let body = message.body as? [String: Any], let playing = body["playing"] as? Bool else { return }
+            BackgroundMedia.shared.update(self, frame: message.frameInfo, playing: playing)
+            return
+        }
+        #endif
         // Only the isolated world can reach this handler, but validate anyway:
         // it is cheap, and a counter should never be able to go wild.
         guard message.name == ScriptInjector.blockedMessageHandler,
