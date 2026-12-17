@@ -78,4 +78,6 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - iOS only: `MARKETING_VERSION` 1.2.0 and build 9 are set on the IcyGlobeiOS target; the Mac
   stays 1.1.0 (build 8).
 - App Store Connect: version 1.2.0 created with What's New, the description and review notes
-  from Listing.md; Support and Marketing URLs now point at /icyglobe/.
+  from Listing.md; Support and Marketing URLs now point at /icyglobe/. Build 9 attached and
+  submitted for review 2026-12-17 ("1 Item Submitted", Waiting for Review); releases
+  automatically once approved.
