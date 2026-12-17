@@ -55,4 +55,27 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - App Store Connect, 2026-12-16: iOS platform added to the IcyGlobe record (universal purchase),
   version 1.1.0 filled from Listing.md, 4 iPhone screenshots (the default slot is 6.3-inch, 1206×2622:
   `Screenshots/iphone-6.3/`) and 4 iPad 13-inch screenshots, build 8 attached, submitted for review.
-- Next: once Apple approves it, the websites say "Mac, iPhone and iPad" with the App Store link.
+- Approved and released 2026-12-17 (iPhone, iPad and Mac 1.1.0 all live):
+  https://apps.apple.com/app/icyglobe/id6824114825
+- Websites updated 2026-12-17: the IcyGlobe site (home page with an iPhone and iPad section and
+  App Store buttons, privacy policy and support page now cover iPhone and iPad) and the
+  perseus-sepahi.github.io entry (platforms macOS and iOS, Mac App Store, App Store for iPhone
+  and iPad, and the GitHub download). Both deployed and checked live.
+
+## iPhone and iPad, 1.2.0 (build 9) — 2026-12-17
+
+- A Search Engine row at the top of Settings (a list with checkmarks, private engines first).
+- Video keeps going when you leave the app: `Shared/Browser/BackgroundMedia.swift`,
+  `Resources/JS/background-media.js`, `UIBackgroundModes: audio`. Full screen video floats in
+  Picture in Picture (the system does it); a video in the page keeps its sound the first time
+  you leave and floats from then on (iOS refuses the first Picture in Picture request while the
+  app is half way out); locking keeps the sound with lock-screen controls. Switches in Settings,
+  General, Video.
+- Tested on the iOS 27.2 simulators: Picture in Picture on the iPad (the iPhone Simulator has
+  none, Safari's neither), sound through the lock screen on both, the search engine choice
+  reaching search.brave.com. 89 iOS and 189 Mac tests pass; the GitHub edition builds.
+  Not tried on a real device yet.
+- iOS only: `MARKETING_VERSION` 1.2.0 and build 9 are set on the IcyGlobeiOS target; the Mac
+  stays 1.1.0 (build 8).
+- App Store Connect: version 1.2.0 created with What's New, the description and review notes
+  from Listing.md; Support and Marketing URLs now point at /icyglobe/.
