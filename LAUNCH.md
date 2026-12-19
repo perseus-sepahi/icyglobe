@@ -102,3 +102,4 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - Websites: the IcyGlobe site and the perseus-sepahi.github.io entry describe Full speed as the
   default and Hardened as a choice; both deployed and checked live.
 - Still open: `distribution/screenshots/1-new-tab.png` was not added back as the first Mac screenshot.
+- GitHub release v1.1.0 deleted 2026-12-19 with the owner's approval; the git tag is kept. v1.2.0 is the only release.
