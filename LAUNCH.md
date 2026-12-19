@@ -81,3 +81,24 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
   from Listing.md; Support and Marketing URLs now point at /icyglobe/. Build 9 attached and
   submitted for review 2026-12-17 ("1 Item Submitted", Waiting for Review); releases
   automatically once approved.
+
+## Mac, iPhone and iPad, 1.2.0 (build 10) — 2026-12-19
+
+- JavaScript runs at Full speed by default; Hardened (no JIT) is a choice in Settings › Protection
+  or per site from the shield. A mode someone chose is kept. Reason: Speedometer 3 on the same Mac
+  scored 54.2 in stock WebKit, 21.1 with only the JIT off, 46.1 in IcyGlobe at Full speed and 19.0
+  in IcyGlobe Hardened (`Tests/IcyGlobeTests/SpeedometerProbe.swift`, one run of four iterations).
+  The new tab page shows the "JIT disabled" pill only when the JIT is off.
+- 190 Mac tests (29 skipped) and 89 iOS tests (9 skipped) pass.
+- The Mac moves from 1.1.0 (8) to 1.2.0 (10); iPhone and iPad build 10 replaces build 9, which
+  never went live (it was still Waiting for Review and was removed from review).
+- GitHub: release v1.2.0, notarized, with `appcast.xml` (build 10) so 1.1 copies update themselves:
+  https://github.com/perseus-sepahi/icyglobe/releases/tag/v1.2.0
+  Not checked: an installed 1.1 copy finding and installing the update by itself.
+- App Store Connect: macOS 1.2.0 created (What's New, description, review notes, Support and
+  Marketing URLs now /icyglobe/), build 10 attached, submitted 2026-12-19. iOS 1.2.0: description,
+  What's New and review notes updated, build 10 attached, resubmitted 2026-12-19. Both Waiting for
+  Review; both release automatically once approved.
+- Websites: the IcyGlobe site and the perseus-sepahi.github.io entry describe Full speed as the
+  default and Hardened as a choice; both deployed and checked live.
+- Still open: `distribution/screenshots/1-new-tab.png` was not added back as the first Mac screenshot.
