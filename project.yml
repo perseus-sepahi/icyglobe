@@ -11,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "1.1.0"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "10"
     # MOHAMMADREZA SEPAHI. Debug builds stay ad-hoc signed ("-") so tests run
     # without a profile; release builds are signed by scripts/release.sh.
     DEVELOPMENT_TEAM: ZY74XX7D42
@@ -172,7 +172,7 @@ targets:
         # iPhone and iPad move ahead of the Mac: 1.2 adds the search engine row,
         # Picture in Picture and sound when locked.
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "9"
+        CURRENT_PROJECT_VERSION: "10"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

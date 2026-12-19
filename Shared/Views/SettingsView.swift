@@ -51,7 +51,7 @@ struct ProtectionSettings: View {
             } header: {
                 Text("JavaScript")
             } footer: {
-                Text("Hardened mode removes the JIT compiler — the part of every browser most often used in real exploits. Pages that are mostly content feel the same; heavy web apps (editors, spreadsheets, games) can run many times slower, so give those full speed from the shield instead of lowering this for every site.")
+                Text("Full speed runs JavaScript as fast as Safari does. Hardened removes the JIT compiler, the part of every browser most often used in real exploits: pages that are mostly content feel the same, but heavy web apps (editors, spreadsheets, games) run much slower. You can also choose a mode for one site from its shield.")
             }
 
             Section("Signals") {

@@ -122,7 +122,7 @@ struct NewTabPage: View {
     private var protectionsRow: some View {
         let s = model.settings
         return WrappingRow(spacing: 8) {
-            pill(jitLabel, on: jitHardened)
+            if jitHardened { pill(jitLabel, on: true) }
             pill("HTTPS only", on: s.httpsOnly)
             pill("Ad & tracker blocking", on: s.blockAds)
             pill("Fingerprint defence", on: s.resistFingerprinting)
@@ -132,7 +132,8 @@ struct NewTabPage: View {
     }
 
     /// Reports what the engine is actually doing: before macOS 26.4 there is no
-    /// JIT-only switch, so "Hardened" cannot take effect there.
+    /// JIT-only switch, so "Hardened" cannot take effect there. Full speed is the
+    /// default, so the pill appears only when the JIT is really off.
     private var jitHardened: Bool {
         switch model.settings.javaScriptHardening {
         case .standard: return false

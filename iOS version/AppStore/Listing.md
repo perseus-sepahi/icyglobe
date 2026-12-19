@@ -6,7 +6,7 @@ subtitle, category, age rating and privacy answers are shared with the Mac.
 
 | Field | Value |
 |---|---|
-| Version | 1.2.0 (build 9); 1.1.0 (build 8) released 2026-12-17 |
+| Version | 1.2.0 (build 10, replacing build 9); 1.1.0 (build 8) released 2026-12-17 |
 | Support URL | https://perseus-sepahi.github.io/icy-weasel/support.html (forwards to /icyglobe/) |
 | App Store | https://apps.apple.com/app/icyglobe/id6824114825 |
 | Marketing URL | https://perseus-sepahi.github.io/icy-weasel/ (forwards to /icyglobe/) |
@@ -31,7 +31,7 @@ WHAT IT BLOCKS
 • Plain HTTP: every site loads over HTTPS, with a clear warning if it can't
 
 SAFER JAVASCRIPT
-By default IcyGlobe runs pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Reading sites feel the same. For a heavy web app you trust, switch that one site to Full speed from the shield.
+IcyGlobe can run pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Turn on Hardened JavaScript for every site in Settings, or for one site from the shield. Reading sites feel the same; heavy web apps run slower, so it is off until you choose it.
 
 EVERYTHING ELSE
 • Saves passwords in this device's keychain and fills them when you tap the key in the address bar
@@ -56,6 +56,7 @@ Also on the Mac: the same browser, included with this one.
 • Videos keep playing in a small Picture in Picture window when you go to the Home Screen or another app.
 • A video's sound keeps playing when you lock your iPhone or iPad.
 You can turn either off in Settings, General, Video.
+• Pages now run JavaScript at full speed, as fast as Safari. The extra hardening that turns off the JavaScript speed compiler is now a choice: Settings, Protection, or one site from the shield. A mode you had already chosen stays as you set it.
 
 ## Keywords (100)
 
@@ -63,7 +64,7 @@ ad blocker,privacy,browser,tracker,adblock,secure,web,private,popup,fingerprint,
 
 ## Notes for App Review (1.2.0)
 
-1.2.0 adds a Search Engine row at the top of Settings (… menu > Settings), and keeps web video playing when you leave the app. To try it: play any video on a web page, then go to the Home Screen; a video in full screen floats in Picture in Picture, and a video in the page keeps its sound (from the second time you leave, it floats too). Lock the device while a video plays and its sound continues, with the usual lock-screen controls. Both are switches in Settings > General > Video. The audio background mode (UIBackgroundModes: audio) is used only for this: web audio and video the user started, and Read Page Aloud.
+1.2.0 adds a Search Engine row at the top of Settings (… menu > Settings), and keeps web video playing when you leave the app. To try it: play any video on a web page, then go to the Home Screen; a video in full screen floats in Picture in Picture, and a video in the page keeps its sound (from the second time you leave, it floats too). Lock the device while a video plays and its sound continues, with the usual lock-screen controls. Both are switches in Settings > General > Video. The audio background mode (UIBackgroundModes: audio) is used only for this: web audio and video the user started, and Read Page Aloud. Build 10 replaces build 9: the only difference is that the JavaScript engine setting (Settings > Protection) now starts at Full speed instead of Hardened (no JIT).
 
 ## Notes for App Review (1.1.0)
 

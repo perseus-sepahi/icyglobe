@@ -81,9 +81,9 @@ lists cannot see each other. The compiler turns that into structure:
 | **Relaunch with compiled lists cached** | **~5 ms** |
 | Compiled lists on disk | ~115 MB (in the app's container) |
 
-### Cost of the defaults (`FingerprintDefenseTests.testInsertionAndInterpreterCost`)
+### Cost of the protections (`FingerprintDefenseTests.testInsertionAndInterpreterCost`)
 
-| Workload | Stock WebKit | IcyGlobe default | |
+| Workload | Stock WebKit | IcyGlobe, Hardened | |
 |---|---|---|---|
 | 10k-cell table build + layout | 39 ms | 48 ms | 1.23× |
 | Fingerprinting shim alone on that render | 39 ms | 42 ms | 1.08× |
@@ -91,18 +91,20 @@ lists cannot see each other. The compiler turns that into structure:
 | 30M integer operations (pure compute) | 7 ms | 647 ms | **~90×** |
 | Same, switched per navigation as tabs do (`ProductionPathTests`) | 7 ms | 487 ms | 70× |
 
-That last row is the one real speed cost, and it is deliberate — see
-[JavaScript engine](#javascript-engine-the-one-real-trade-off).
+The last two rows are the cost of Hardened JavaScript, which is why it is a choice
+and not the default — see [JavaScript engine](#javascript-engine-the-one-real-trade-off).
 
 ---
 
 ## Security
 
 ### Engine level (cannot be detected or undone by a page)
-- **JIT disabled by default** (`securityRestrictionMode = .maximizeCompatibility`,
+- **Hardened JavaScript, one switch away** (`securityRestrictionMode = .maximizeCompatibility`,
   macOS 26.4+). JIT compilers turn attacker-supplied script into machine code at run
-  time and are the most exploited part of any browser. Also widens memory tagging (MTE)
-  on supporting hardware. Per-site override; Lockdown mode available.
+  time and are the most exploited part of any browser; Hardened removes the JIT and
+  widens memory tagging (MTE) on supporting hardware. Off by default because of its
+  speed cost; turn it on for every site in Settings or for one site from the shield.
+  Lockdown mode available.
 - **HTTPS-only** via WebKit's native `.errorOnFailure` policy, plus a `make-https`
   rule for subresources and HSTS-preload upgrades. Failures are classified against
   error codes observed on real hosts (`HTTPSPolicyProbe`): a site without HTTPS gets an
@@ -244,14 +246,26 @@ Glacier (dark); private windows use a violet frost. Palette and glass helpers li
 
 | Setting | What it does | Cost |
 |---|---|---|
-| Full speed | JIT enabled | none |
-| **Hardened** (default) | Interpreter only, extended memory tagging, dedicated processes | Content pages ~1.2× on render; pure computation ~90× |
+| **Full speed** (default) | JIT enabled | none |
+| Hardened | Interpreter only, extended memory tagging, dedicated processes | Content pages ~1.2× on render; pure computation ~90× |
 | Lockdown | Apple's Lockdown restrictions | Some sites break |
 
-Content sites barely notice Hardened mode because DOM work runs in native code.
-Compute-heavy web apps (Figma, spreadsheets, maps, games) will feel slow — give those
-**Full speed** from the shield (⌥⌘P) rather than lowering the global setting, which is
-the same per-site approach Microsoft reached for Edge's JIT-less mode.
+Speedometer 3 on the same Mac, one run of four iterations each (`SpeedometerProbe`,
+run with `TEST_RUNNER_IW_SPEEDOMETER=1`):
+
+| Setup | Score |
+|---|---|
+| Stock WebKit | 54.2 |
+| Stock WebKit, JIT off | 21.1 |
+| IcyGlobe, Full speed | 46.1 |
+| IcyGlobe, Hardened | 19.0 |
+
+Hardened was the default through 1.2.0. It more than halves the speed of script-heavy
+pages, so the default is now Full speed and Hardened is a choice: for every site in
+Settings → Protection, or for one site from the shield (⌥⌘P). Content sites barely
+notice Hardened mode because DOM work runs in native code; compute-heavy web apps
+(Figma, spreadsheets, maps, games) feel slow in it. Anyone who chose a mode keeps it;
+only people who never touched the setting move to Full speed.
 
 ---
 

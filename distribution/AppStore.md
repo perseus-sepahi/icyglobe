@@ -1,4 +1,4 @@
-# Mac App Store listing — IcyGlobe 1.1 (formerly Icy Weasel)
+# Mac App Store listing — IcyGlobe 1.2 (formerly Icy Weasel)
 
 Paste these into App Store Connect. Character limits are Apple's.
 The public text names no other company or product (trademark-safe for App Review).
@@ -37,7 +37,7 @@ WHAT IT BLOCKS
 • Plain HTTP: every site loads over HTTPS, with a clear warning if it can't
 
 SAFER JAVASCRIPT
-By default IcyGlobe runs pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Reading sites feel the same. For a heavy web app you trust, switch that one site to Full speed from the shield.
+IcyGlobe can run pages without the JavaScript JIT compiler, the part of a browser most often used in real attacks. Turn on Hardened JavaScript for every site in Settings, or for one site from the shield. Reading sites feel the same; heavy web apps run slower, so it is off until you choose it.
 
 EVERYTHING ELSE
 • Saves passwords in your Mac's keychain and fills them when you click the key in the address bar; imports passwords exported from other browsers
@@ -57,6 +57,14 @@ Browser extensions are not supported.
 ## Keywords (100)
 
 ad blocker,privacy,browser,tracker,adblock,secure,web,private,popup,fingerprint,https,anti tracking
+
+## What's new (version 1.2.0)
+
+Pages now run JavaScript at full speed, as fast as Safari. Before, IcyGlobe turned off the JavaScript speed compiler for every site, which made web apps much slower. That extra hardening is still there: turn on Hardened JavaScript in Settings, Protection, or for one site from the shield. If you had already chosen a mode, it stays as you set it.
+
+## Notes for App Review (1.2.0)
+
+1.2.0 changes one default: the JavaScript engine setting (Settings > Protection > JavaScript engine) now starts at Full speed instead of Hardened (no JIT). Nothing else is new. No sign-in is needed.
 
 ## What's new (version 1.1)
 

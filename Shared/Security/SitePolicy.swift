@@ -42,7 +42,7 @@ struct ResolvedSitePolicy: Equatable, Sendable {
     var javaScript: Bool
     var resistFingerprinting: Bool
     var blockThirdPartyCookies: Bool
-    var javaScriptHardening: JavaScriptHardening = .hardened
+    var javaScriptHardening: JavaScriptHardening = .standard
     var globalPrivacyControl: Bool = true
     var allowPopups: Bool = false
     /// True when any field came from an override rather than the global default.

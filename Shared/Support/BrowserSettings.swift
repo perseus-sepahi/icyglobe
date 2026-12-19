@@ -28,7 +28,7 @@ final class BrowserSettings {
             Keys.hibernateTabs: true,
             Keys.hibernateAfterMinutes: 10,
             Keys.searchEngine: SearchEngine.duckDuckGo.rawValue,
-            Keys.javaScriptHardening: JavaScriptHardening.hardened.rawValue,
+            Keys.javaScriptHardening: JavaScriptHardening.standard.rawValue,
             Keys.globalPrivacyControl: true,
             Keys.restoreSession: true,
             Keys.pictureInPictureOnLeave: true,
@@ -190,7 +190,7 @@ final class BrowserSettings {
     var javaScriptHardening: JavaScriptHardening {
         get {
             access(keyPath: \.javaScriptHardening)
-            return JavaScriptHardening(rawValue: defaults.string(forKey: Keys.javaScriptHardening) ?? "") ?? .hardened
+            return JavaScriptHardening(rawValue: defaults.string(forKey: Keys.javaScriptHardening) ?? "") ?? .standard
         }
         set { withMutation(keyPath: \.javaScriptHardening) { defaults.set(newValue.rawValue, forKey: Keys.javaScriptHardening) } }
     }
@@ -348,8 +348,10 @@ enum SearchEngine: String, CaseIterable, Identifiable, Sendable {
 /// JIT compilers turn attacker-supplied script into native machine code at run
 /// time, which is why they are the largest single source of browser exploits.
 /// `hardened` removes the JIT entirely while keeping every web feature working.
+/// `standard` is the default: without the JIT, script-heavy pages run at well
+/// under half speed (Speedometer 3: about 19 against 46).
 enum JavaScriptHardening: String, CaseIterable, Identifiable, Codable, Sendable {
-    /// Full JIT. Fastest JavaScript, largest attack surface.
+    /// Full JIT, the default. Fastest JavaScript, largest attack surface.
     case standard
     /// Interpreter only, extended memory tagging, dedicated content processes.
     case hardened
@@ -361,7 +363,7 @@ enum JavaScriptHardening: String, CaseIterable, Identifiable, Codable, Sendable 
 
     var title: String {
         switch self {
-        case .standard: return "Standard"
+        case .standard: return "Full speed"
         case .hardened: return "Hardened (no JIT)"
         case .lockdown: return "Lockdown"
         }
@@ -369,8 +371,8 @@ enum JavaScriptHardening: String, CaseIterable, Identifiable, Codable, Sendable 
 
     var detail: String {
         switch self {
-        case .standard: return "Fastest JavaScript. Use for demanding web apps you trust."
-        case .hardened: return "Removes the JIT compiler, the most exploited part of any browser. Sites keep working; heavy scripts run slower."
+        case .standard: return "Fastest JavaScript, the same engine speed as Safari. Every other protection stays on."
+        case .hardened: return "Removes the JIT compiler, the most exploited part of any browser. Sites keep working; script-heavy pages run at well under half speed."
         case .lockdown: return "Apple's Lockdown restrictions. Maximum protection for high-risk browsing; some sites break."
         }
     }

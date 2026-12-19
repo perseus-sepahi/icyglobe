@@ -84,17 +84,17 @@
 
     <section class="tradeoff">
       <div class="wrap">
-        <h2>The one trade-off, stated plainly</h2>
-        <p class="measure">Attackers most often break into browsers through the JavaScript speed compiler, the JIT. IcyGlobe switches it off by default. Reading sites feel the same; script-heavy apps run slower.</p>
+        <h2>Extra hardening, when you want it</h2>
+        <p class="measure">Attackers most often break into browsers through the JavaScript speed compiler, the JIT. IcyGlobe can switch it off. Reading sites feel the same, but script-heavy apps run at less than half speed, so from version 1.2 pages run at full speed until you choose otherwise.</p>
         <table>
           <thead><tr><th scope="col">JavaScript mode</th><th scope="col">Protection</th><th scope="col">Same script, measured</th></tr></thead>
           <tbody>
-            <tr><td>Full speed</td><td>Standard</td><td>45 ms</td></tr>
-            <tr><td>Hardened (default)</td><td>No JIT</td><td>147 ms</td></tr>
+            <tr><td>Full speed (default)</td><td>Standard</td><td>45 ms</td></tr>
+            <tr><td>Hardened</td><td>No JIT</td><td>147 ms</td></tr>
             <tr><td>Lockdown</td><td>Apple's strictest</td><td>235 ms</td></tr>
           </tbody>
         </table>
-        <p class="measure">Give a heavy site you trust, like a spreadsheet or a map, full speed from its shield. Everything else stays hardened.</p>
+        <p class="measure">Turn on Hardened for every site in Settings, or for one site from its shield. Every other protection is on either way.</p>
       </div>
     </section>
 

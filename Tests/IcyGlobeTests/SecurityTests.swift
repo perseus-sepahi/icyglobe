@@ -178,9 +178,9 @@ final class SitePolicyStoreTests: XCTestCase {
 
     func testOverridesApplyAcrossTheWholeSite() {
         let (store, settings) = makeStores()
-        store.update(url: URL(string: "https://www.example.co.uk/")!, settings: settings) { $0.javaScriptHardening = .standard }
+        store.update(url: URL(string: "https://www.example.co.uk/")!, settings: settings) { $0.javaScriptHardening = .hardened }
         let policy = store.resolve(url: URL(string: "https://live.example.co.uk/x")!, settings: settings)
-        XCTAssertEqual(policy.javaScriptHardening, .standard)
+        XCTAssertEqual(policy.javaScriptHardening, .hardened)
         XCTAssertTrue(policy.isCustomised)
     }
 }
