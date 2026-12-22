@@ -102,4 +102,20 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - Websites: the IcyGlobe site and the perseus-sepahi.github.io entry describe Full speed as the
   default and Hardened as a choice; both deployed and checked live.
 - Still open: `distribution/screenshots/1-new-tab.png` was not added back as the first Mac screenshot.
-- GitHub release v1.1.0 deleted 2026-12-19 with the owner's approval; the git tag is kept. v1.2.0 is the only release.
+- GitHub release v1.1.0 deleted 2026-12-19 with the owner's approval; the git tag is kept. v1.2.0 was then the only release.
+
+## Mac direct download, 1.2.1 (build 11): Apple silicon only — 2026-12-22
+
+- At the owner's request, Mac builds from now on are arm64 only; 1.2.0 is the last version with an Intel
+  build. Nothing else changes. The update feed asks for arm64, so 1.2.0 on an Intel Mac stays on 1.2.0
+  (read in Sparkle's code, not tried on an Intel Mac).
+- GitHub: https://github.com/perseus-sepahi/icyglobe/releases/tag/v1.2.1 (marked latest). IcyGlobe.dmg
+  sha256 f86d2c91095a338ec0c332504f4d0bf1d59f04f9f5efc78eb9440cb6fb9b73b7. Live feed checked: build 11,
+  EdDSA signature valid for the downloaded DMG; app and DMG notarized and stapled.
+- 190 Mac tests (29 skipped) pass. Not checked: an installed 1.2.0 copy updating itself.
+- App Store: not changed. 1.2.0 (build 10), with both chips, stays as submitted 2026-12-19; the next Mac
+  version there will be arm64 only. iPhone and iPad stay at 1.2.0 (build 10).
+- Website: the direct download's note on /software/icyglobe/ says Apple silicon.
+- Publishing: the notary login can't be read while the Mac's screen is locked, so the build then comes out
+  without notarization. GitHub also timed out (HTTP 408) receiving all files in one command; uploading them
+  one at a time to the draft worked.
