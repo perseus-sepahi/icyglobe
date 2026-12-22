@@ -195,8 +195,8 @@ voice or model plays a sample in it:
 
 A language the chosen model doesn't speak is read by Apple's voice for that language.
 Audio streams in 80 ms chunks, so reading starts at once, and generation runs at most 20 s
-ahead of playback. Phonon's core is arm64 only and its models need macOS 15, so on Intel
-Macs and macOS 14 the same button reads with Apple's voices. `ReadAloudTests` check the
+ahead of playback. Phonon's models need macOS 15, so on macOS 14 the same button reads
+with Apple's voices. `ReadAloudTests` check the
 extraction on real pages, language recognition and routing, that Phonon produces speech,
 plays to the end and stops cleanly, and that a download is unpacked and checked.
 

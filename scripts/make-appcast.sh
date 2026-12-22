@@ -79,6 +79,7 @@ cat > "$OUT" <<XML
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
       <sparkle:fullReleaseNotesLink>https://github.com/perseus-sepahi/icyglobe/releases</sparkle:fullReleaseNotesLink>
       <description><![CDATA[
 $NOTES_HTML

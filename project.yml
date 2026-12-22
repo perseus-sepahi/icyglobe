@@ -11,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "10"
+    MARKETING_VERSION: "1.2.1"
+    CURRENT_PROJECT_VERSION: "11"
     # MOHAMMADREZA SEPAHI. Debug builds stay ad-hoc signed ("-") so tests run
     # without a profile; release builds are signed by scripts/release.sh.
     DEVELOPMENT_TEAM: ZY74XX7D42
@@ -61,8 +61,9 @@ targetTemplates:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.icyweasel.browser
-        # Phonon's C library, arm64 only: the Intel slice never imports it
-        # (PhononEngine checks `arch(arm64)`), so it never links it either.
+        # Apple silicon only: no Intel build.
+        ARCHS: arm64
+        # Phonon's C library, arm64 only.
         "LIBRARY_SEARCH_PATHS[arch=arm64]": $(SRCROOT)/ThirdParty/Phonon/lib
         PRODUCT_NAME: IcyGlobe
         CODE_SIGN_IDENTITY: "-"

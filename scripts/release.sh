@@ -46,6 +46,9 @@ archive() {  # $1: scheme, $2: archive path
     DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
     OTHER_CODE_SIGN_FLAGS=--timestamp | grep -E "error:|warning: .*sign|\*\* ARCHIVE" || true
   [[ -d "$2" ]] || { echo "Archive failed"; exit 1; }
+  # Apple silicon only (ARCHS in project.yml).
+  local archs="$(lipo -archs "$2/Products/Applications/$APP_NAME.app/Contents/MacOS/$APP_NAME")"
+  [[ "$archs" == arm64 ]] || { echo "!! The Mac build must be arm64 only, but it is: $archs"; exit 1; }
 }
 
 # The App Store edition must not update itself (App Review 2.4.5): no Sparkle.
