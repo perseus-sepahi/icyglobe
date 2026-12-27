@@ -131,7 +131,12 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
   sha256 02f395e3e42bb06d0b75c7add4c0eec9d3100b8cd3c9745e2981aa4c4a3eaccc. Live feed checked: build 12,
   EdDSA signature valid for the downloaded DMG; app and DMG notarized and stapled. Not checked: an
   installed 1.2.0 or 1.2.1 copy updating itself.
-- App Store: Mac build 12 (Apple silicon only) uploaded to App Store Connect; version 1.2.2 not created or
-  submitted yet (needs the owner's sign-in). What's New and review notes are in `distribution/AppStore.md`.
+- App Store Connect: macOS 1.2.2 created (What's New and review notes from `distribution/AppStore.md`),
+  build 12 (Apple silicon only) attached and submitted 2026-12-27 ("1 Item Submitted", Waiting for
+  Review); releases automatically once approved. 1.2.0 is live for Mac, iPhone and iPad until then.
+- Once 1.2.2 is live there, change "Apple silicon and Intel" in the Mac App Store note on
+  /software/icyglobe/ to "Apple silicon".
+- App Store Connect notices to answer: new age rating questions by 2027-01-15; a security assessment and
+  an AI content declaration by 2027-01-31 to stay on sale in mainland China.
 - iPhone and iPad stay at 1.2.0 (build 10): they can't run local model servers, so nothing changes there.
 - Websites: the IcyGlobe site and the perseus-sepahi.github.io entry name Splash.
