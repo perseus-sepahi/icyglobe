@@ -119,3 +119,19 @@ Sparkle key: Ed25519, login keychain account `icyglobe`, public key in
 - Publishing: the notary login can't be read while the Mac's screen is locked, so the build then comes out
   without notarization. GitHub also timed out (HTTP 408) receiving all files in one command; uploading them
   one at a time to the draft worked.
+
+## Mac, 1.2.2 (build 12): Splash in the page assistant — 2026-12-27
+
+- The assistant lists Splash's models under its name, offers Open Splash when it is installed with no
+  model running, and asks it to skip silent reasoning. Waiting for one AI app to start no longer
+  interrupts models that already work.
+- Tested with a real model in Splash's server (found while it was still loading, answered correctly) and by
+  opening Splash through the button's code. 193 Mac tests (30 skipped) and 92 iOS tests (10 skipped) pass.
+- GitHub: https://github.com/perseus-sepahi/icyglobe/releases/tag/v1.2.2 (marked latest). IcyGlobe.dmg
+  sha256 02f395e3e42bb06d0b75c7add4c0eec9d3100b8cd3c9745e2981aa4c4a3eaccc. Live feed checked: build 12,
+  EdDSA signature valid for the downloaded DMG; app and DMG notarized and stapled. Not checked: an
+  installed 1.2.0 or 1.2.1 copy updating itself.
+- App Store: Mac build 12 (Apple silicon only) uploaded to App Store Connect; version 1.2.2 not created or
+  submitted yet (needs the owner's sign-in). What's New and review notes are in `distribution/AppStore.md`.
+- iPhone and iPad stay at 1.2.0 (build 10): they can't run local model servers, so nothing changes there.
+- Websites: the IcyGlobe site and the perseus-sepahi.github.io entry name Splash.
