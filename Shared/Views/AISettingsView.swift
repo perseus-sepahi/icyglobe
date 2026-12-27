@@ -89,8 +89,8 @@ struct AISettingsView: View {
             Text("On this Mac")
         } footer: {
             Text("""
-                Detected automatically while running: Ollama, Bonsai, LM Studio, Jan, GPT4All and other servers with \
-                an OpenAI-style API. New models appear by themselves. For a model that starts from a script, like \
+                Detected automatically while running: Ollama, Splash, Bonsai, LM Studio, Jan, GPT4All and other \
+                servers with an OpenAI-style API. New models appear by themselves. For a model that starts from a script, like \
                 Bonsai (Bonsai-demo/scripts/start_llama_server.sh), add the script once and the assistant offers to \
                 start it. Local models keep the page on your Mac.
                 """)

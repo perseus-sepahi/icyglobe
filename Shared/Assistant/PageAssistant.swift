@@ -56,6 +56,7 @@ final class PageAssistant {
     private let settings: BrowserSettings
     private let isPrivate: Bool
     private var task: Task<Void, Never>?
+    private var waiting: Task<Void, Never>?
     private var pendingWebView: WKWebView?
 
     static let maxPageCharacters = 14_000
@@ -139,17 +140,26 @@ final class PageAssistant {
             if selected == nil {
                 status = .unavailable("Choose a model from the menu above. Servers found on common ports and cloud models are only used once you pick them.")
             }
-        } else if let app = stoppedApps.first {
-            status = .unavailable("\(app.name) is installed but not running. Start it and the assistant will use its models.")
+        } else if !stoppedApps.isEmpty {
+            status = .unavailable(Self.stoppedMessage(stoppedApps))
         } else if let launcher = stoppedLaunchers.first {
             status = .unavailable("\(launcher.name) isn't running. Start it and the assistant will use its model.")
         } else {
             status = .unavailable("""
-                No AI model found. Start a local model server, such as Ollama (ollama.com) or \
+                No AI model found. Start a local model server, such as Ollama (ollama.com), Splash or \
                 Bonsai's start_llama_server.sh, and it will be detected automatically. \
                 Or add a cloud provider with your own API key in Settings > AI.
                 """)
         }
+    }
+
+    static func stoppedMessage(_ apps: [LocalAIDiscovery.StartableApp]) -> String {
+        guard let app = apps.first, apps.count == 1 else {
+            return "\(ListFormatter.localizedString(byJoining: apps.map(\.name))) are installed, but none has a model ready. Open one and the assistant will find its models."
+        }
+        return app.servesWhenOpened
+            ? "\(app.name) is installed but not running. Start it and the assistant will use its models."
+            : "\(app.name) is installed but no model is running. Open it and start a model, and the assistant will find it."
     }
 
     /// Opens a stopped local AI app, then looks again once its server is up.
@@ -157,9 +167,15 @@ final class PageAssistant {
         #if os(macOS)
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return }
         let configuration = NSWorkspace.OpenConfiguration()
-        configuration.activates = false
+        // The user has to start a model in the app themselves, so bring it forward.
+        configuration.activates = !app.servesWhenOpened
         NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, _ in }
-        waitForServer(seconds: 15)
+        if app.servesWhenOpened {
+            waitForServer(port: app.port, seconds: 15)
+        } else {
+            waitForServer(port: app.port, seconds: 600,
+                          meanwhile: .unavailable("Start a model in \(app.name) and it will appear here."))
+        }
         #endif
     }
 
@@ -169,17 +185,21 @@ final class PageAssistant {
             status = .unavailable("Couldn't open \(launcher.name)'s start script. Choose it again in Settings > AI.")
             return
         }
-        waitForServer(seconds: 120)
+        waitForServer(port: launcher.port, seconds: 120)
     }
 
-    private func waitForServer(seconds: Int) {
-        status = .checking
-        Task { [weak self] in
+    /// Watches one port quietly, so models that already work stay usable, and
+    /// refreshes the list once the server there has a model.
+    func waitForServer(port: Int, seconds: Int, meanwhile: Status = .checking) {
+        if choices.isEmpty { status = meanwhile }
+        waiting?.cancel()
+        waiting = Task { [weak self] in
             for _ in 0..<(seconds * 4 / 3) {
                 try? await Task.sleep(for: .milliseconds(750))
-                await self?.refreshModels()
-                if self?.status == .ready { return }
+                if Task.isCancelled || self == nil { return }
+                if await LocalAIDiscovery.hasModels(port: port) { break }
             }
+            if !Task.isCancelled { await self?.refreshModels() }
         }
     }
 

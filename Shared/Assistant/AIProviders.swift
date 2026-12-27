@@ -33,6 +33,9 @@ struct AISource: Identifiable, Hashable, Sendable {
     /// Where page text actually ends up, when that isn't `baseURL`: Ollama's
     /// cloud models are reached through the local app but run on ollama.com.
     var remoteHost: String? = nil
+    /// Takes `reasoning_effort: none`, so answers start at once instead of
+    /// after a long silent think. Not every OpenAI-style server accepts it.
+    var canSkipReasoning = false
 
     /// The host shown to the user as the destination of page text.
     var destinationHost: String { remoteHost ?? baseURL.host ?? name }
@@ -258,13 +261,21 @@ enum LocalAIDiscovery {
         .init(port: 9931, name: "llama.cpp server", kind: .openAI),   // llama.cpp's announced new default
         .init(port: 1337, name: "Jan", kind: .openAI),
         .init(port: 4891, name: "GPT4All", kind: .openAI),
-        .init(port: 8000, name: "Local server", kind: .openAI),
+        .init(port: 8000, name: "Local server", kind: .openAI),       // Splash, which names itself in its model list
     ]
 
-    /// Apps whose server we can start for the user when it isn't running.
-    struct StartableApp: Hashable, Sendable { let name: String; let bundleID: String; let port: Int }
+    /// Apps we can open for the user when their server isn't running.
+    struct StartableApp: Hashable, Sendable {
+        let name: String
+        let bundleID: String
+        let port: Int
+        /// Opening the app is enough. Splash serves only once the user starts a model in it.
+        var servesWhenOpened = true
+        var buttonTitle: String { "\(servesWhenOpened ? "Start" : "Open") \(name)" }
+    }
     static let startableApps: [StartableApp] = [
         .init(name: "Ollama", bundleID: "com.electron.ollama", port: 11434),
+        .init(name: "Splash", bundleID: "ai.inco.splash", port: 8000, servesWhenOpened: false),
     ]
 
     /// Installed apps whose server isn't answering right now.
@@ -301,12 +312,7 @@ enum LocalAIDiscovery {
     /// `launcherPorts`: ports of servers the user set up a start script for,
     /// which makes them known rather than "something on a common port".
     static func discover(customEndpoints: [String], launcherPorts: Set<Int> = []) async -> [AIModelChoice] {
-        var targets: [(AISource, Bool)] = candidates.map { c in
-            let root = URL(string: "http://127.0.0.1:\(c.port)")!
-            let base = c.kind == .ollama ? root : root.appendingPathComponent("v1")
-            return (AISource(id: "local:\(c.port)", name: c.name, kind: c.kind, baseURL: base, isLocal: true,
-                             isVerified: c.kind == .ollama || launcherPorts.contains(c.port)), false)
-        }
+        var targets: [(AISource, Bool)] = candidates.map { (source(for: $0, launcherPorts: launcherPorts), false) }
         for raw in customEndpoints {
             guard var url = loopbackURL(raw) else { continue }
             if url.path.isEmpty || url.path == "/" { url = url.appendingPathComponent("v1") }
@@ -323,6 +329,19 @@ enum LocalAIDiscovery {
             for await found in group { all += found }
             return all.sorted { ($0.source.name, $0.model) < ($1.source.name, $1.model) }
         }
+    }
+
+    private static func source(for c: Candidate, launcherPorts: Set<Int> = []) -> AISource {
+        let root = URL(string: "http://127.0.0.1:\(c.port)")!
+        return AISource(id: "local:\(c.port)", name: c.name, kind: c.kind,
+                        baseURL: c.kind == .ollama ? root : root.appendingPathComponent("v1"), isLocal: true,
+                        isVerified: c.kind == .ollama || launcherPorts.contains(c.port))
+    }
+
+    /// Whether a server on this port lists a model yet.
+    static func hasModels(port: Int) async -> Bool {
+        let candidate = candidates.first { $0.port == port } ?? Candidate(port: port, name: "Local server", kind: .openAI)
+        return await !models(at: source(for: candidate), apiKey: nil).isEmpty
     }
 
     /// Lists a source's chat models. Empty if it doesn't answer.
@@ -356,16 +375,28 @@ enum LocalAIDiscovery {
                 let (data, response) = try await session.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
                 let listed = try modelList(data)
-                // Name a generic llama.cpp/MLX server after the model it serves.
-                let renamed = source.isLocal && listed.contains { $0.id.lowercased().contains("bonsai") }
-                    ? AISource(id: source.id, name: "Bonsai", kind: source.kind, baseURL: source.baseURL, isLocal: true,
-                               isVerified: source.isVerified, remoteHost: nil)
-                    : source
+                let renamed = source.isLocal ? named(source, from: data) : source
                 return listed.map { AIModelChoice(source: renamed, model: $0.id, isFree: !source.isLocal && $0.isFree) }
             }
         } catch {
             return []
         }
+    }
+
+    /// Names a generic local server after what its model list says it is:
+    /// Splash signs each model, and a llama.cpp or MLX server is named after
+    /// Bonsai when it serves it. Only a label: any program could claim it, so
+    /// it never makes a server verified.
+    static func named(_ source: AISource, from modelList: Data) -> AISource {
+        struct List: Decodable {
+            struct Model: Decodable { let id: String; let owned_by: String? }
+            let data: [Model]
+        }
+        guard let models = try? JSONDecoder().decode(List.self, from: modelList).data else { return source }
+        let isSplash = models.contains { $0.owned_by == "splash" }
+        guard isSplash || models.contains(where: { $0.id.lowercased().contains("bonsai") }) else { return source }
+        return AISource(id: source.id, name: isSplash ? "Splash" : "Bonsai", kind: source.kind, baseURL: source.baseURL,
+                        isLocal: source.isLocal, isVerified: source.isVerified, canSkipReasoning: isSplash)
     }
 
     /// An OpenAI-style model list. OpenRouter adds per-token prices; a model is
@@ -501,6 +532,7 @@ enum AIClient {
             request = URLRequest(url: source.baseURL.appendingPathComponent("chat/completions"))
             body = ["model": choice.model, "stream": true, "temperature": 0.3,
                     "messages": [["role": "system", "content": system]] + messages.map { ["role": $0.role, "content": $0.content] }]
+            if source.canSkipReasoning { body["reasoning_effort"] = "none" }
         case .anthropic:
             request = URLRequest(url: source.baseURL.appendingPathComponent("messages"))
             body = ["model": choice.model, "stream": true, "max_tokens": 2048, "system": system,

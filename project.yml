@@ -11,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "1.2.1"
-    CURRENT_PROJECT_VERSION: "11"
+    MARKETING_VERSION: "1.2.2"
+    CURRENT_PROJECT_VERSION: "12"
     # MOHAMMADREZA SEPAHI. Debug builds stay ad-hoc signed ("-") so tests run
     # without a profile; release builds are signed by scripts/release.sh.
     DEVELOPMENT_TEAM: ZY74XX7D42

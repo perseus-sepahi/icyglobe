@@ -71,14 +71,63 @@ final class AIProviderTests: XCTestCase {
         XCTAssertFalse(chosen.model.contains("ocr") || chosen.model.contains("translate"), "specialist models aren't the default")
     }
 
-    func testInstalledButStoppedOllamaIsOfferedToStart() throws {
+    func testInstalledButStoppedAppsAreOffered() throws {
         #if !os(macOS)
         throw XCTSkip("Local model servers are a Mac feature")
         #else
-        try XCTSkipIf(NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.electron.ollama") == nil, "Ollama isn't installed")
-        XCTAssertEqual(LocalAIDiscovery.stoppedApps(running: []).map(\.name), ["Ollama"], "installed and not answering: offer to start it")
-        XCTAssertTrue(LocalAIDiscovery.stoppedApps(running: [11434]).isEmpty, "already running: nothing to start")
+        let installed = LocalAIDiscovery.startableApps.filter {
+            NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleID) != nil
+        }
+        try XCTSkipIf(installed.isEmpty, "Neither Ollama nor Splash is installed")
+        XCTAssertEqual(LocalAIDiscovery.stoppedApps(running: []), installed, "installed and not answering: offer them")
+        for app in installed {
+            XCTAssertFalse(LocalAIDiscovery.stoppedApps(running: [app.port]).contains(app), "\(app.name) already running: nothing to start")
+        }
         #endif
+    }
+
+    func testStoppedAppsSayWhatTheUserHasToDo() throws {
+        let ollama = try XCTUnwrap(LocalAIDiscovery.startableApps.first { $0.name == "Ollama" })
+        let splash = try XCTUnwrap(LocalAIDiscovery.startableApps.first { $0.name == "Splash" })
+        XCTAssertEqual(ollama.buttonTitle, "Start Ollama")
+        XCTAssertEqual(splash.buttonTitle, "Open Splash", "opening it doesn't start a model, so the button doesn't say so")
+        XCTAssertTrue(PageAssistant.stoppedMessage([splash]).contains("start a model"))
+        let both = PageAssistant.stoppedMessage([ollama, splash])
+        XCTAssertTrue(both.contains("Ollama") && both.contains("Splash"), both)
+    }
+
+    func testSplashIsNamedButNotTrustedForSayingSo() {
+        let source = AISource(id: "local:8000", name: "Local server", kind: .openAI,
+                              baseURL: URL(string: "http://127.0.0.1:8000/v1")!, isLocal: true, isVerified: false)
+        func named(_ json: String) -> AISource { LocalAIDiscovery.named(source, from: Data(json.utf8)) }
+
+        let splash = named(#"{"data":[{"id":"unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M","owned_by":"splash"}]}"#)
+        XCTAssertEqual(splash.name, "Splash")
+        XCTAssertEqual(splash.id, source.id, "a model picked before keeps its id")
+        XCTAssertTrue(splash.canSkipReasoning)
+        XCTAssertFalse(splash.isVerified, "any program can claim to be Splash: the user still picks it first")
+
+        XCTAssertEqual(named(#"{"data":[{"id":"Bonsai-2-27B","owned_by":"splash"}]}"#).name, "Splash", "the server, not its model")
+        XCTAssertEqual(named(#"{"data":[{"id":"Bonsai-2-27B"}]}"#).name, "Bonsai")
+        XCTAssertEqual(named(#"{"data":[{"id":"llama","owned_by":"llamacpp"}]}"#), source, "others keep the generic name")
+        XCTAssertEqual(named("not json"), source)
+    }
+
+    /// With TEST_RUNNER_IW_SPLASH=1 and a model running in Splash on port 8000, or
+    /// started within a minute of the test.
+    func testChatsWithARealSplash() async throws {
+        try XCTSkipIf(ProcessInfo.processInfo.environment["IW_SPLASH"] != "1", "start a model in Splash and set TEST_RUNNER_IW_SPLASH=1")
+        let assistant = PageAssistant(settings: makeSettings())
+        // What "Open Splash" does after opening the app: the model may still be loading.
+        assistant.waitForServer(port: 8000, seconds: 60, meanwhile: .unavailable("Start a model"))
+        XCTAssertEqual(assistant.status, .unavailable("Start a model"), "says what to do instead of just spinning")
+        for _ in 0..<700 where assistant.choices.isEmpty { try await Task.sleep(for: .milliseconds(100)) }
+        let splash = try XCTUnwrap(assistant.choices.first { $0.source.name == "Splash" }, "listed by name once it's up")
+        XCTAssertFalse(assistant.stoppedApps.contains { $0.name == "Splash" }, "running, so not offered")
+        assistant.select(splash)
+        assistant.ask("Reply with the single word: ferry", webView: nil)
+        for _ in 0..<600 where assistant.isGenerating { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertTrue(assistant.messages.last?.text.lowercased().contains("ferry") == true, assistant.messages.last?.text ?? "no reply")
     }
 
     func testBonsaiNamesLaunchersAndOllamaCloudModels() {

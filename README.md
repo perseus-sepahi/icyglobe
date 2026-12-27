@@ -157,9 +157,11 @@ current page. Models come from two places (`Sources/Assistant/AIProviders.swift`
 - **On this Mac, found automatically.** The panel asks the ports local AI tools use:
   Ollama (11434), llama.cpp (8080, what Bonsai's `start_llama_server.sh` runs), MLX
   (8081, Bonsai's `start_mlx_server.sh`), LM Studio (1234), Jan (1337), GPT4All (4891)
-  and 8000, plus any loopback address added in Settings > AI. Whatever answers is listed
-  with its models, so new tools and models appear without an app update. An installed
-  but stopped Ollama gets a Start button.
+  and 8000 (Splash's default), plus any loopback address added in Settings > AI. Whatever
+  answers is listed with its models, so new tools and models appear without an app update.
+  An installed but stopped Ollama gets a Start button. Splash gets an Open button, because
+  it serves only after you start a model in it; if you set an API key in Splash, the panel
+  can't list its models.
 - **Cloud, optional, with your own API key.** OpenAI, Anthropic, Google Gemini,
   OpenRouter, Groq, Mistral, DeepSeek or any OpenAI-compatible HTTPS endpoint. Keys live
   in the keychain and are only ever sent to their own provider over HTTPS. Page text goes
@@ -445,7 +447,7 @@ security reaches both apps in one commit.
 
 ```bash
 xcodebuild -project IcyGlobe.xcodeproj -scheme IcyGlobeiOS \
-  -destination "platform=iOS Simulator,name=iPhone 17" test   # 89 shared tests on iOS
+  -destination "platform=iOS Simulator,name=iPhone 17" test   # 92 shared tests on iOS
 scripts/release.sh ios-upload                                   # archive and upload to App Store Connect
 ```
 

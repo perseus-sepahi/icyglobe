@@ -58,6 +58,16 @@ Browser extensions are not supported.
 
 ad blocker,privacy,browser,tracker,adblock,secure,web,private,popup,fingerprint,https,anti tracking
 
+## What's new (version 1.2.2)
+
+The page assistant now recognises one more local AI app by name, can open it for you when no model is running, and shows its answers sooner. Models you already use stay available while the assistant waits for another one to start.
+
+This version is for Macs with Apple silicon.
+
+## Notes for App Review (1.2.2)
+
+A small update to the optional page assistant (sparkle button): it recognises the local AI app Splash when that app is running on the same Mac, and offers to open it when it is installed. No new permissions or entitlements. The app is now built for Apple silicon only. No sign-in is needed.
+
 ## What's new (version 1.2.0)
 
 Pages now run JavaScript at full speed, as fast as Safari. Before, IcyGlobe turned off the JavaScript speed compiler for every site, which made web apps much slower. That extra hardening is still there: turn on Hardened JavaScript in Settings, Protection, or for one site from the shield. If you had already chosen a mode, it stays as you set it.

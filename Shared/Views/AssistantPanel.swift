@@ -82,7 +82,7 @@ struct AssistantPanel: View {
             }
             if !assistant.stoppedApps.isEmpty || !assistant.stoppedLaunchers.isEmpty {
                 Section("Not running") {
-                    ForEach(assistant.stoppedApps, id: \.self) { app in Button("Start \(app.name)") { assistant.start(app) } }
+                    ForEach(assistant.stoppedApps, id: \.self) { app in Button(app.buttonTitle) { assistant.start(app) } }
                     ForEach(assistant.stoppedLaunchers) { launcher in Button("Start \(launcher.name)") { assistant.start(launcher) } }
                 }
             }
@@ -148,7 +148,7 @@ struct AssistantPanel: View {
             Text(reason).font(.system(size: 12)).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).textSelection(.enabled)
             ForEach(assistant.stoppedApps, id: \.self) { app in
-                Button("Start \(app.name)") { assistant.start(app) }.controlSize(.regular)
+                Button(app.buttonTitle) { assistant.start(app) }.controlSize(.regular)
             }
             ForEach(assistant.stoppedLaunchers) { launcher in
                 Button("Start \(launcher.name)") { assistant.start(launcher) }.controlSize(.regular)
